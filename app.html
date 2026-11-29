@@ -11,6 +11,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Auralis Fréquences &amp; sons</title>
 <style>
+  #musicStudioEntry{margin:16px 0;padding:18px;min-height:155px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;border:1px solid #ab8ae3;border-radius:20px;color:#fff;background:linear-gradient(90deg,#11142df5,#21153388),url(app-images/music-piano-feutre-v2.webp) center 46% / cover,#17132b}
+  #musicStudioEntry[hidden]{display:none}
+  #musicStudioEntry small{font-size:11px;letter-spacing:.12em;color:#d8c3f9}
+  #musicStudioEntry h3{margin:6px 0 12px;font-size:22px}
+  #musicStudioOpen{border:0;border-radius:20px;background:#cfb0f6;color:#211634;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+  #musicStudioDialog{margin:0;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:#101329}
+  @media (orientation:portrait) and (max-width:900px){
+    #musicStudioDialog {overflow:hidden}
+    /* Clavier pivote : il commence sous la barre d etat (geste des notifications)
+       et finit au-dessus de la barre de navigation Android, avec 10 px de marge. */
+    #musicStudioDialog #musicStudioFrame {position:absolute;top:calc(var(--safe-top) + 10px);left:100%;width:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 20px);height:100dvw;transform-origin:0 0;transform:rotate(90deg)}
+  }
+  #musicStudioFrame{display:block;position:absolute;top:var(--safe-top);left:var(--safe-left);width:calc(100% - var(--safe-left) - var(--safe-right));height:calc(100% - var(--safe-top) - var(--safe-bottom));border:0}
   :root{
     --bg:#070d1c; --pan:#111a33; --pan2:#18223f; --line:#26325a; --line2:#334066;
     --cyan:#7fd8f0; --mauve:#b98fe0; --gold:#e9c96a;
@@ -721,6 +734,9 @@
   .shufbtn::after{content:""; position:absolute; bottom:6px; left:50%; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:currentColor; opacity:0; transition:opacity .22s ease}
   .shufbtn[aria-pressed="true"]::after{opacity:1}
   .favgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:4px 18px 22px; overflow-y:auto}
+  .favbak{grid-column:1/-1; display:flex; flex-direction:column; gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid var(--line)}
+  .favbak .manualbtn{margin:0}
+  .favbaknote{margin:0 0 2px; font-size:.8rem; line-height:1.4; color:var(--dimmer); text-align:center}
   .ftile{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:4px; min-height:98px; background:var(--pan); border:1px solid var(--line); border-radius:14px; padding:16px 10px 12px; cursor:pointer; color:var(--txt); font:inherit; transition:transform .12s ease, box-shadow .22s ease, background .12s ease, border-color .22s ease}
   .ftile:active{background:var(--pan2); transform:scale(.975); border-color:rgba(233,201,106,.5); box-shadow:0 0 20px rgba(233,201,106,.24)}
   .ftile.vide{border-style:dashed; color:var(--dimmer)}
@@ -1290,6 +1306,7 @@
   .steps li .sn{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600}
   .steps li .sh{font-variant-numeric:tabular-nums; color:var(--cyan); font-size:.82rem}
   .steps li .sm{font-variant-numeric:tabular-nums; color:var(--dimmer); font-size:.75rem}
+  .steps li .smbtn{background:none; border:1px solid var(--line2); border-radius:8px; font:inherit; font-variant-numeric:tabular-nums; color:var(--cyan); font-size:.75rem; padding:3px 7px; cursor:pointer; white-space:nowrap}
   .steps li .rm{margin-left:auto; flex:0 0 auto; color:var(--dimmer); font-size:1rem; padding:2px 4px; cursor:pointer}
   .linkbtn{display:block; width:100%; text-align:center; background:none; border:0; color:var(--dimmer); font:inherit; font-size:.85rem; padding:8px; cursor:pointer; text-decoration:underline}
 
@@ -1321,6 +1338,11 @@
   #vPaywall .pwcodelink{position:relative; font-size:.82rem; opacity:.75}
   #vPaywall .pwcode{position:relative; display:flex; gap:8px; width:100%; max-width:320px}
   #vPaywall .pwcode[hidden], #vPaywall .pwcodelink[hidden]{display:none}
+  #vPaywall .pwweb{position:relative; display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; max-width:320px}
+  #vPaywall .pwweb[hidden]{display:none}
+  #vPaywall .pwwebintro{font-size:.82rem; text-align:center; margin:0}
+  #vPaywall .pwmail{flex-direction:column}
+  #vPaywall .pwmail input, #vPaywall .pwmail button{flex:0 0 48px; width:100%; min-height:48px; box-sizing:border-box}
   #vPaywall .pwcode input{flex:1; min-width:0; height:48px; padding:0 14px; border-radius:12px; border:1.5px solid var(--dimmer); background:transparent; color:var(--txt); font-size:1rem}
   #vPaywall .pwcode button{height:48px; padding:0 18px; border-radius:12px; border:1.5px solid var(--dim); background:transparent; color:var(--txt); font-size:.95rem; font-weight:700; cursor:pointer}
   .pwreq{color:var(--txt); font-weight:700; font-size:.92rem; max-width:300px; margin:0}
@@ -2062,6 +2084,65 @@
   #colorNote {margin:0;font-size:.75rem;line-height:1.4;color:var(--dim)}
   #colorPicker button {background:var(--pan2);color:var(--txt);border:1px solid var(--line2);border-radius:12px;min-height:44px;padding:8px 12px;font:inherit;cursor:pointer}
   #colorPicker button:disabled {opacity:.5}
+/* Frequency player: duration dials and music waves */
+
+#timer button {
+  --dial: #ffc977;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-width: 0; min-height: 44px; padding: 5px 2px; color: var(--txt);
+}
+#timer button:nth-child(1) { --arc: 60deg }
+#timer button:nth-child(2) { --arc: 120deg }
+#timer button:nth-child(3) { --arc: 180deg }
+#timer button:nth-child(4) { --arc: 360deg }
+#timer button::before {
+  content: ""; width: clamp(13px,4vw,20px); aspect-ratio: 1; flex: none; border-radius: 50%;
+  background: conic-gradient(var(--dial) var(--arc),transparent 0),
+    repeating-conic-gradient(var(--dim) 0 4deg,transparent 4deg 21deg);
+  -webkit-mask: radial-gradient(circle,transparent 45%,black 50%);
+  mask: radial-gradient(circle,transparent 45%,black 50%);
+}
+#timer button[aria-pressed=true] {
+  border-color:var(--dial); box-shadow:inset 0 0 0 1px var(--dial); font-weight:700; color:var(--txt);
+}
+#timer button{white-space:nowrap}
+#timer button[aria-pressed=true]::after{display:none}
+#timer button::before {order:-2}
+.chakmusic .segbtns button {
+  position:relative; overflow:hidden; min-width:0; display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:6px; padding:8px 2px; color:var(--txt); background:var(--pan);
+}
+.chakmusic button::before {
+  content:""; width:min(80%,58px); height:18px; background:var(--wave);
+  clip-path:var(--profile); -webkit-mask:repeating-linear-gradient(90deg,black 0 2px,transparent 2px 4px);
+  mask:repeating-linear-gradient(90deg,black 0 2px,transparent 2px 4px);
+}
+.chakmusic button[aria-pressed=true] {border-color:var(--wave); font-weight:750}
+.chakmusic button[aria-pressed=true]::after {
+  content:""; position:absolute; bottom:0; left:12%; right:12%; height:3px; background:var(--wave); border-radius:3px;
+}
+:root[data-theme=light] #timer button {--dial:#94600c}
+@media(max-width:380px){#timer button{gap:3px;font-size:.75rem}}
+.chakmusic button[data-i='0'] {--wave:#58dce8;--profile:polygon(0% 47%,14% 38%,29% 28%,43% 14%,57% 2%,71% 18%,86% 34%,100% 46%,100% 54%,86% 66%,71% 82%,57% 98%,43% 86%,29% 72%,14% 62%,0% 53%)}
+.chakmusic button[data-i='1'] {--wave:#cf96fc;--profile:polygon(0% 45%,12% 26%,25% 37%,38% 14%,50% 28%,62% 0%,75% 16%,88% 37%,100% 46%,100% 54%,88% 63%,75% 84%,62% 100%,50% 72%,38% 86%,25% 63%,12% 74%,0% 55%)}
+.chakmusic button[data-i='2'] {--wave:#ffaa75;--profile:polygon(0% 47%,12% 42%,25% 22%,38% 2%,50% 31%,62% 44%,75% 32%,88% 20%,100% 43%,100% 57%,88% 80%,75% 68%,62% 56%,50% 69%,38% 98%,25% 78%,12% 58%,0% 53%)}
+.chakmusic button[data-i='3'] {--wave:#64dfb5;--profile:polygon(0% 46%,12% 34%,25% 40%,38% 10%,50% 29%,62% 2%,75% 30%,88% 41%,100% 47%,100% 53%,88% 59%,75% 70%,62% 98%,50% 71%,38% 90%,25% 60%,12% 66%,0% 54%)}
+/* Minuteries des fenêtres Binauraux/Méditation et de l'atelier : même cadran que le lecteur */
+#binDurations button,#medDurations button,#atlDur button{--arc:0deg}
+#binTimerDialog #binDurations button,#medDurations button,#atlDur button{--dial:#ffc977;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#binDurations button[data-min="10"],#medDurations button[data-min="10"],#atlDur button[data-v="10"]{--arc:60deg}
+#binDurations button[data-min="20"],#medDurations button[data-min="20"],#atlDur button[data-v="20"]{--arc:120deg}
+#binDurations button[data-min="30"],#medDurations button[data-min="30"],#atlDur button[data-v="30"]{--arc:180deg}
+#binDurations button[data-min="45"],#medDurations button[data-min="45"],#atlDur button[data-v="45"]{--arc:270deg}
+#binDurations button[data-min="60"],#medDurations button[data-min="60"],#atlDur button[data-v="60"],#binDurations button[data-min="90"],#medDurations button[data-min="90"]{--arc:360deg}
+#binDurations button::before,#medDurations button::before,#atlDur button::before{content:"";width:18px;aspect-ratio:1;flex:none;border-radius:50%;
+  background:conic-gradient(var(--dial) var(--arc),transparent 0),repeating-conic-gradient(var(--dim) 0 4deg,transparent 4deg 21deg);
+  -webkit-mask:radial-gradient(circle,transparent 45%,black 50%);mask:radial-gradient(circle,transparent 45%,black 50%)}
+#binDurations button[data-min="0"]::before,#medDurations button[data-min="0"]::before,#atlDur button[data-v="0"]::before{content:"∞";width:auto;aspect-ratio:auto;border-radius:0;background:none;-webkit-mask:none;mask:none;color:var(--dial);font-size:1.15em;font-weight:700;line-height:1}
+#binTimerDialog #binDurations button[aria-pressed="true"],#medDurations button[aria-pressed="true"],#atlDur button[aria-pressed="true"]{border:1px solid var(--dial);box-shadow:inset 0 0 0 1px var(--dial);font-weight:700;color:var(--txt);padding-top:10px;padding-bottom:10px}
+#atlDur button[aria-pressed="true"]{padding:7px 12px;background:var(--pan)}
+@media(max-width:380px){#binTimerDialog #binDurations button,#medDurations button{gap:4px;padding-left:3px;padding-right:3px;font-size:.8rem}#binDurations button::before,#medDurations button::before{width:15px}}
+:root[data-theme=light] #binTimerDialog #binDurations button,:root[data-theme=light] #medDurations button,:root[data-theme=light] #atlDur button{--dial:#94600c}
 </style>
 <script>/* AURALIS_HOME_LABELS_FAILSAFE_V1 : si le script principal plante avant
    applyLang(), les textes de l accueil s affichent quand meme apres 2 s. */
@@ -2158,6 +2239,11 @@ setTimeout(function(){ var h=document.getElementById("vHome"); if(h)h.setAttribu
         <button id="subManage" class="guide-replay" type="button"></button>
         <p class="setabout" id="subMsg" role="status" hidden></p>
       </div>
+      <div class="setsec" id="webSec" hidden>
+        <p class="setlbl" id="webHead">—</p>
+        <p class="setabout" id="webState">—</p>
+        <button id="webLogout" class="guide-replay" type="button"></button>
+      </div>
       <div class="setsec"><button id="guideReplay" class="guide-replay" type="button"></button></div>
       <div class="setsec">
         <p class="setlbl" id="setAboutLbl">—</p>
@@ -2192,6 +2278,19 @@ setTimeout(function(){ var h=document.getElementById("vHome"); if(h)h.setAttribu
       <div class="pwcode" id="pwCodeBox" hidden>
         <input id="pwCodeInput" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40">
         <button id="pwCodeOk" type="button">—</button>
+      </div>
+      <button class="linkbtn pwcodelink" id="pwWebLink" type="button" hidden>—</button>
+      <div class="pwweb" id="pwWebBox" hidden>
+        <p class="setabout pwwebintro" id="pwWebIntro">—</p>
+        <div class="pwcode pwmail">
+          <input id="pwWebEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254">
+          <button id="pwWebSend" type="button">—</button>
+        </div>
+        <div class="pwcode" id="pwWebCodeRow" hidden>
+          <input id="pwWebCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12">
+          <button id="pwWebOk" type="button">—</button>
+        </div>
+        <p class="setabout pwwebintro" id="pwWebMsg" role="status" hidden></p>
       </div>
       <p class="pwerr" id="pwError" hidden>—</p>
       <p class="setabout pwlegal" id="pwLegal">—</p>
@@ -2588,6 +2687,7 @@ setTimeout(function(){ var h=document.getElementById("vHome"); if(h)h.setAttribu
       <ul class="steps" id="favRecapSteps"></ul>
       <div style="margin-top:auto; display:flex; flex-direction:column; gap:10px; padding-top:16px">
         <button class="manualbtn" id="favRecapAdd"></button>
+        <button class="manualbtn" id="favRecapAllDur"></button>
         <button class="play" id="favRecapPlay"></button>
         <button class="manualbtn" id="favRecapSave"></button>
         <button class="linkbtn" id="favRecapCancel"></button>
@@ -2643,6 +2743,12 @@ setTimeout(function(){ var h=document.getElementById("vHome"); if(h)h.setAttribu
     <div class="bar"><button class="backbtn" id="medBack" aria-label="Retour">‹</button><h2 id="medTitle">—</h2><button class="medtheme" id="medThemeBtn" aria-label="Thème clair ou sombre">☾</button></div>
     <div class="medpage">
       <div class="medhero"><img src="app-images/368.webp" data-light="373.webp" alt=""><div class="medherocopy"><span class="medbrand">AURALIS</span><h3 id="medHeroTitle">—</h3><p id="medHeroSub">—</p></div></div>
+      <!-- STUDIO_MUSICAL_PLUS_V1 -->
+      <div id="musicStudioEntry" hidden>
+        <small>AURALIS PLUS</small><h3 id="musicStudioTitle">Studio musical</h3>
+        <button id="musicStudioOpen" type="button">Ouvrir le clavier ›</button>
+      </div>
+      <dialog id="musicStudioDialog" aria-labelledby="musicStudioTitle"><iframe id="musicStudioFrame" title="Studio musical" allow="midi"></iframe></dialog>
       <div class="medfilters" id="medFilters" role="group"><button type="button" data-cat="all" aria-pressed="true">—</button><button type="button" data-cat="nature" aria-pressed="false">—</button><button type="button" data-cat="instruments" aria-pressed="false">—</button><button type="button" data-cat="voyages" aria-pressed="false">—</button></div>
       <div class="medsectionhead"><h3 id="medDiscover">—</h3></div>
       <div class="medqueue"><button class="geoallbtn" id="medPlayAll"><span class="gaico" id="medPlayAllIco" aria-hidden="true">▶</span><span id="medPlayAllLbl">—</span></button><button class="medtimerbtn" id="medTimerBtn" type="button" aria-haspopup="dialog" aria-controls="medTimerDialog" aria-expanded="false" data-active="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v5l3 2M9 2h6M12 5V2"/></svg><span id="medTimerLbl">—</span></button><span class="medcount" id="medCount"></span></div>
@@ -2892,6 +2998,19 @@ chak_dur:{fr:"Durée par chakra",en:"Time per chakra",es:"Duración por chakra"}
  fav_dur_title:{fr:"Durée de lecture",en:"Playback duration",es:"Duración de reproducción"},
  fav_dur_hint:{fr:"1 à 60 minutes",en:"1 to 60 minutes",es:"1 a 60 minutos"},
  fav_dur_err:{fr:"1 à 60 min seulement",en:"1 to 60 min only",es:"Solo de 1 a 60 min"},
+fav_bak_note:{fr:"Gardez une copie de vos favoris dans votre téléphone, votre Drive ou vos courriels.",en:"Keep a copy of your favorites on your phone, in your Drive or by email.",es:"Guarda una copia de tus favoritos en tu teléfono, tu Drive o por correo."},
+fav_export:{fr:"Exporter mes favoris",en:"Export my favorites",es:"Exportar mis favoritos"},
+fav_import:{fr:"Importer des favoris",en:"Import favorites",es:"Importar favoritos"},
+fav_exp_empty:{fr:"Aucun favori à exporter",en:"No favorites to export",es:"No hay favoritos para exportar"},
+fav_exp_err:{fr:"Exportation impossible",en:"Export failed",es:"No se pudo exportar"},
+fav_imp_bad:{fr:"Ce fichier n’est pas une sauvegarde de favoris Auralis",en:"This file is not an Auralis favorites backup",es:"Este archivo no es una copia de favoritos de Auralis"},
+fav_imp_ok:{fr:"Favoris ajoutés : {n}",en:"Favorites added: {n}",es:"Favoritos añadidos: {n}"},
+fav_imp_none:{fr:"Ces favoris sont déjà dans l’app",en:"These favorites are already in the app",es:"Estos favoritos ya están en la app"},
+fav_imp_full:{fr:"Sans place : {n}",en:"No room: {n}",es:"Sin espacio: {n}"},
+fav_restored:{fr:"Vos favoris ont été restaurés",en:"Your favorites have been restored",es:"Tus favoritos se han restaurado"},
+fav_dur_tap_aria:{fr:"Changer la durée",en:"Change duration",es:"Cambiar la duración"},
+fav_all_dur:{fr:"Même durée pour toutes",en:"Same duration for all",es:"Misma duración para todas"},
+fav_all_dur_sub:{fr:"Toutes les fréquences",en:"All frequencies",es:"Todas las frecuencias"},
  fav_next_title:{fr:"Ajoutée à la séquence",en:"Added to sequence",es:"Añadida a la secuencia"},
  fav_count_one:{fr:"fréquence programmée",en:"frequency programmed",es:"frecuencia programada"},
  fav_count_many:{fr:"fréquences programmées",en:"frequencies programmed",es:"frecuencias programadas"},
@@ -3203,7 +3322,26 @@ pw_terms_link:{fr:"Conditions d'utilisation",en:"Terms of Use",es:"Condiciones d
 pw_code_link:{fr:"J'ai un code d'accès",en:"I have an access code",es:"Tengo un código de acceso"},
 pw_code_ph:{fr:"Code d'accès",en:"Access code",es:"Código de acceso"},
 pw_code_ok:{fr:"Valider",en:"Submit",es:"Validar"},
-pw_code_bad:{fr:"Code invalide.",en:"Invalid code.",es:"Código no válido."}
+pw_code_bad:{fr:"Code invalide.",en:"Invalid code.",es:"Código no válido."},
+/* AURALIS_WEB_SUB_V1 : abonnement web reconnu dans l app installee. */
+pw_web_link:{fr:"J'ai un abonnement web Auralis",en:"I have an Auralis web subscription",es:"Tengo una suscripción web de Auralis"},
+pw_web_intro:{fr:"Entrez le courriel de votre abonnement web : vous recevrez un code de connexion à 6 chiffres.",en:"Enter the email of your web subscription: you will receive a 6-digit sign-in code.",es:"Introduce el correo de tu suscripción web: recibirás un código de acceso de 6 dígitos."},
+pw_web_email_ph:{fr:"Votre courriel",en:"Your email",es:"Tu correo electrónico"},
+pw_web_send:{fr:"Recevoir le code",en:"Get the code",es:"Recibir el código"},
+pw_web_sent:{fr:"Code envoyé. Vérifiez votre boîte de réception (et les courriels indésirables).",en:"Code sent. Check your inbox (and your spam folder).",es:"Código enviado. Revisa tu bandeja de entrada (y el correo no deseado)."},
+pw_web_code_ph:{fr:"Code à 6 chiffres",en:"6-digit code",es:"Código de 6 dígitos"},
+pw_web_ok:{fr:"Se connecter",en:"Sign in",es:"Iniciar sesión"},
+pw_web_bad_email:{fr:"Courriel invalide.",en:"Invalid email.",es:"Correo electrónico no válido."},
+pw_web_wait:{fr:"Attendez une minute avant de demander un nouveau code.",en:"Please wait a minute before requesting a new code.",es:"Espera un minuto antes de pedir un nuevo código."},
+pw_web_bad_code:{fr:"Code incorrect.",en:"Incorrect code.",es:"Código incorrecto."},
+pw_web_expired:{fr:"Ce code a expiré. Demandez-en un nouveau.",en:"This code has expired. Request a new one.",es:"Este código ha caducado. Pide uno nuevo."},
+pw_web_tries:{fr:"Trop d'essais. Demandez un nouveau code.",en:"Too many attempts. Request a new code.",es:"Demasiados intentos. Pide un nuevo código."},
+pw_web_noaccess:{fr:"Aucun abonnement actif n'est associé à ce courriel.",en:"No active subscription is linked to this email.",es:"Ninguna suscripción activa está asociada a este correo."},
+pw_web_net:{fr:"Connexion impossible. Vérifiez votre accès Internet et réessayez.",en:"Unable to connect. Check your Internet access and try again.",es:"No se puede conectar. Comprueba tu acceso a Internet e inténtalo de nuevo."},
+web_head:{fr:"Abonnement web",en:"Web subscription",es:"Suscripción web"},
+web_state:{fr:"Connecté avec {e}",en:"Signed in as {e}",es:"Conectado como {e}"},
+web_state_off:{fr:"{e} : aucun abonnement actif",en:"{e}: no active subscription",es:"{e}: ninguna suscripción activa"},
+web_logout:{fr:"Se déconnecter de cet appareil",en:"Sign out on this device",es:"Cerrar sesión en este dispositivo"}
 /* AURALIS_PAYWALL_T_END */
 };
 
@@ -3722,6 +3860,27 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     if(code==="es")Object.keys(ui).forEach(function(key){if(T[key])T[key].es=ui[key];});
     else Object.assign(XTRA[code],ui);
   });
+  /* AURALIS_WEB_SUB_V1 : traductions (aussi dans les JSON sources). */
+  Object.assign(XTRA.de,{"pw_web_link": "Ich habe ein Auralis-Webabonnement", "pw_web_intro": "Geben Sie die E-Mail-Adresse Ihres Webabonnements ein: Sie erhalten einen 6-stelligen Anmeldecode.", "pw_web_email_ph": "Ihre E-Mail-Adresse", "pw_web_send": "Code erhalten", "pw_web_sent": "Code gesendet. Prüfen Sie Ihren Posteingang (und den Spam-Ordner).", "pw_web_code_ph": "6-stelliger Code", "pw_web_ok": "Anmelden", "pw_web_bad_email": "Ungültige E-Mail-Adresse.", "pw_web_wait": "Bitte warten Sie eine Minute, bevor Sie einen neuen Code anfordern.", "pw_web_bad_code": "Falscher Code.", "pw_web_expired": "Dieser Code ist abgelaufen. Fordern Sie einen neuen an.", "pw_web_tries": "Zu viele Versuche. Fordern Sie einen neuen Code an.", "pw_web_noaccess": "Mit dieser E-Mail-Adresse ist kein aktives Abonnement verknüpft.", "pw_web_net": "Keine Verbindung möglich. Prüfen Sie Ihren Internetzugang und versuchen Sie es erneut.", "web_head": "Webabonnement", "web_state": "Angemeldet als {e}", "web_state_off": "{e}: kein aktives Abonnement", "web_logout": "Auf diesem Gerät abmelden"});
+  Object.assign(XTRA.it,{"pw_web_link": "Ho un abbonamento web Auralis", "pw_web_intro": "Inserisci l'e-mail del tuo abbonamento web: riceverai un codice di accesso a 6 cifre.", "pw_web_email_ph": "La tua e-mail", "pw_web_send": "Ricevi il codice", "pw_web_sent": "Codice inviato. Controlla la posta in arrivo (e lo spam).", "pw_web_code_ph": "Codice a 6 cifre", "pw_web_ok": "Accedi", "pw_web_bad_email": "E-mail non valida.", "pw_web_wait": "Attendi un minuto prima di richiedere un nuovo codice.", "pw_web_bad_code": "Codice errato.", "pw_web_expired": "Questo codice è scaduto. Richiedine uno nuovo.", "pw_web_tries": "Troppi tentativi. Richiedi un nuovo codice.", "pw_web_noaccess": "Nessun abbonamento attivo è associato a questa e-mail.", "pw_web_net": "Connessione impossibile. Controlla l'accesso a Internet e riprova.", "web_head": "Abbonamento web", "web_state": "Connesso come {e}", "web_state_off": "{e}: nessun abbonamento attivo", "web_logout": "Esci su questo dispositivo"});
+  Object.assign(XTRA.zh,{"pw_web_link": "我有 Auralis 网页版订阅", "pw_web_intro": "输入网页版订阅使用的电子邮箱，您将收到 6 位数登录验证码。", "pw_web_email_ph": "您的电子邮箱", "pw_web_send": "获取验证码", "pw_web_sent": "验证码已发送。请查看收件箱（以及垃圾邮件）。", "pw_web_code_ph": "6 位数验证码", "pw_web_ok": "登录", "pw_web_bad_email": "电子邮箱无效。", "pw_web_wait": "请等待一分钟后再申请新的验证码。", "pw_web_bad_code": "验证码错误。", "pw_web_expired": "验证码已过期，请重新获取。", "pw_web_tries": "尝试次数过多，请重新获取验证码。", "pw_web_noaccess": "该电子邮箱没有有效的订阅。", "pw_web_net": "无法连接，请检查网络后重试。", "web_head": "网页版订阅", "web_state": "已登录：{e}", "web_state_off": "{e}：没有有效的订阅", "web_logout": "在此设备上退出登录"});
+  Object.assign(XTRA.zht,{"pw_web_link": "我有 Auralis 網頁版訂閱", "pw_web_intro": "輸入網頁版訂閱使用的電子郵件，您將收到 6 位數登入驗證碼。", "pw_web_email_ph": "您的電子郵件", "pw_web_send": "取得驗證碼", "pw_web_sent": "驗證碼已寄出。請查看收件匣（以及垃圾郵件）。", "pw_web_code_ph": "6 位數驗證碼", "pw_web_ok": "登入", "pw_web_bad_email": "電子郵件無效。", "pw_web_wait": "請稍候一分鐘再申請新的驗證碼。", "pw_web_bad_code": "驗證碼錯誤。", "pw_web_expired": "驗證碼已過期，請重新取得。", "pw_web_tries": "嘗試次數過多，請重新取得驗證碼。", "pw_web_noaccess": "此電子郵件沒有有效的訂閱。", "pw_web_net": "無法連線，請檢查網路後再試一次。", "web_head": "網頁版訂閱", "web_state": "已登入：{e}", "web_state_off": "{e}：沒有有效的訂閱", "web_logout": "在此裝置上登出"});
+  Object.assign(XTRA.lo,{"pw_web_link": "ຂ້ອຍມີການສະໝັກສະມາຊິກ Auralis ເທິງເວັບ", "pw_web_intro": "ໃສ່ອີເມວຂອງການສະໝັກສະມາຊິກເທິງເວັບ: ທ່ານຈະໄດ້ຮັບລະຫັດເຂົ້າສູ່ລະບົບ 6 ຕົວເລກ.", "pw_web_email_ph": "ອີເມວຂອງທ່ານ", "pw_web_send": "ຮັບລະຫັດ", "pw_web_sent": "ສົ່ງລະຫັດແລ້ວ. ກະລຸນາກວດເບິ່ງກ່ອງຈົດໝາຍ (ແລະ ຈົດໝາຍຂີ້ເຫຍື້ອ).", "pw_web_code_ph": "ລະຫັດ 6 ຕົວເລກ", "pw_web_ok": "ເຂົ້າສູ່ລະບົບ", "pw_web_bad_email": "ອີເມວບໍ່ຖືກຕ້ອງ.", "pw_web_wait": "ກະລຸນາລໍຖ້າໜຶ່ງນາທີກ່ອນຂໍລະຫັດໃໝ່.", "pw_web_bad_code": "ລະຫັດບໍ່ຖືກຕ້ອງ.", "pw_web_expired": "ລະຫັດນີ້ໝົດອາຍຸແລ້ວ. ກະລຸນາຂໍລະຫັດໃໝ່.", "pw_web_tries": "ພະຍາຍາມຫຼາຍເກີນໄປ. ກະລຸນາຂໍລະຫັດໃໝ່.", "pw_web_noaccess": "ບໍ່ມີການສະໝັກສະມາຊິກທີ່ໃຊ້ງານໄດ້ກັບອີເມວນີ້.", "pw_web_net": "ບໍ່ສາມາດເຊື່ອມຕໍ່ໄດ້. ກະລຸນາກວດເບິ່ງອິນເຕີເນັດ ແລ້ວລອງໃໝ່.", "web_head": "ການສະໝັກສະມາຊິກເທິງເວັບ", "web_state": "ເຂົ້າສູ່ລະບົບດ້ວຍ {e}", "web_state_off": "{e}: ບໍ່ມີການສະໝັກສະມາຊິກທີ່ໃຊ້ງານໄດ້", "web_logout": "ອອກຈາກລະບົບໃນອຸປະກອນນີ້"});
+  Object.assign(XTRA.hi,{"pw_web_link": "मेरे पास Auralis वेब सदस्यता है", "pw_web_intro": "अपनी वेब सदस्यता का ईमेल दर्ज करें: आपको 6 अंकों का लॉगिन कोड मिलेगा।", "pw_web_email_ph": "आपका ईमेल", "pw_web_send": "कोड प्राप्त करें", "pw_web_sent": "कोड भेज दिया गया है। अपना इनबॉक्स (और स्पैम फ़ोल्डर) देखें।", "pw_web_code_ph": "6 अंकों का कोड", "pw_web_ok": "लॉग इन करें", "pw_web_bad_email": "ईमेल अमान्य है।", "pw_web_wait": "नया कोड माँगने से पहले एक मिनट प्रतीक्षा करें।", "pw_web_bad_code": "कोड गलत है।", "pw_web_expired": "यह कोड समाप्त हो गया है। नया कोड माँगें।", "pw_web_tries": "बहुत अधिक प्रयास। नया कोड माँगें।", "pw_web_noaccess": "इस ईमेल से कोई सक्रिय सदस्यता जुड़ी नहीं है।", "pw_web_net": "कनेक्ट नहीं हो सका। अपना इंटरनेट कनेक्शन जाँचें और फिर से प्रयास करें।", "web_head": "वेब सदस्यता", "web_state": "{e} के रूप में लॉग इन", "web_state_off": "{e}: कोई सक्रिय सदस्यता नहीं", "web_logout": "इस डिवाइस पर लॉग आउट करें"});
+  /* AURALIS_FAV_BACKUP_V1 : traductions (aussi dans les JSON sources). */
+  Object.assign(XTRA.de,{"fav_bak_note":"Bewahren Sie eine Kopie Ihrer Favoriten auf dem Telefon, in Ihrem Drive oder per E-Mail auf.","fav_export":"Meine Favoriten exportieren","fav_import":"Favoriten importieren","fav_exp_empty":"Keine Favoriten zum Exportieren","fav_exp_err":"Export nicht möglich","fav_imp_bad":"Diese Datei ist keine Auralis-Favoritensicherung","fav_imp_ok":"Favoriten hinzugefügt: {n}","fav_imp_none":"Diese Favoriten sind bereits in der App","fav_imp_full":"Kein Platz: {n}","fav_restored":"Ihre Favoriten wurden wiederhergestellt"});
+  Object.assign(XTRA.it,{"fav_bak_note":"Conserva una copia dei tuoi preferiti sul telefono, nel tuo Drive o via e-mail.","fav_export":"Esporta i miei preferiti","fav_import":"Importa preferiti","fav_exp_empty":"Nessun preferito da esportare","fav_exp_err":"Esportazione non riuscita","fav_imp_bad":"Questo file non è un backup dei preferiti Auralis","fav_imp_ok":"Preferiti aggiunti: {n}","fav_imp_none":"Questi preferiti sono già nell’app","fav_imp_full":"Senza spazio: {n}","fav_restored":"I tuoi preferiti sono stati ripristinati"});
+  Object.assign(XTRA.lo,{"fav_bak_note":"ເກັບສຳເນົາລາຍການໂປດໄວ້ໃນໂທລະສັບ, Drive ຫຼື ອີເມວ.","fav_export":"ສົ່ງອອກລາຍການໂປດ","fav_import":"ນຳເຂົ້າລາຍການໂປດ","fav_exp_empty":"ບໍ່ມີລາຍການໂປດໃຫ້ສົ່ງອອກ","fav_exp_err":"ສົ່ງອອກບໍ່ໄດ້","fav_imp_bad":"ໄຟລ໌ນີ້ບໍ່ແມ່ນສຳຮອງລາຍການໂປດ Auralis","fav_imp_ok":"ເພີ່ມລາຍການໂປດແລ້ວ: {n}","fav_imp_none":"ລາຍການໂປດເຫຼົ່ານີ້ມີຢູ່ໃນແອັບແລ້ວ","fav_imp_full":"ບໍ່ມີບ່ອນ: {n}","fav_restored":"ລາຍການໂປດຂອງທ່ານຖືກກູ້ຄືນແລ້ວ"});
+  Object.assign(XTRA.hi,{"fav_bak_note":"अपने पसंदीदा की एक प्रति फ़ोन, Drive या ईमेल में रखें।","fav_export":"मेरे पसंदीदा निर्यात करें","fav_import":"पसंदीदा आयात करें","fav_exp_empty":"निर्यात के लिए कोई पसंदीदा नहीं","fav_exp_err":"निर्यात नहीं हो सका","fav_imp_bad":"यह फ़ाइल Auralis पसंदीदा का बैकअप नहीं है","fav_imp_ok":"पसंदीदा जोड़े गए: {n}","fav_imp_none":"ये पसंदीदा पहले से ऐप में हैं","fav_imp_full":"जगह नहीं: {n}","fav_restored":"आपके पसंदीदा वापस आ गए हैं"});
+  Object.assign(XTRA.zh,{"fav_bak_note":"在手机、云盘或电子邮件中保存一份收藏副本。","fav_export":"导出我的收藏","fav_import":"导入收藏","fav_exp_empty":"没有可导出的收藏","fav_exp_err":"无法导出","fav_imp_bad":"此文件不是 Auralis 收藏备份","fav_imp_ok":"已添加收藏：{n}","fav_imp_none":"这些收藏已在应用中","fav_imp_full":"没有空位：{n}","fav_restored":"您的收藏已恢复"});
+  Object.assign(XTRA.zht,{"fav_bak_note":"在手機、雲端硬碟或電子郵件中保存一份收藏副本。","fav_export":"匯出我的收藏","fav_import":"匯入收藏","fav_exp_empty":"沒有可匯出的收藏","fav_exp_err":"無法匯出","fav_imp_bad":"此檔案不是 Auralis 收藏備份","fav_imp_ok":"已新增收藏：{n}","fav_imp_none":"這些收藏已在應用程式中","fav_imp_full":"沒有空位：{n}","fav_restored":"您的收藏已還原"});
+  /* AURALIS_FAV_DUR_EDIT_V1 : traductions des 3 cles (aussi dans les JSON sources). */
+  Object.assign(XTRA.de,{"fav_dur_tap_aria":"Dauer ändern","fav_all_dur":"Gleiche Dauer für alle","fav_all_dur_sub":"Alle Frequenzen"});
+  Object.assign(XTRA.it,{"fav_dur_tap_aria":"Cambia durata","fav_all_dur":"Stessa durata per tutte","fav_all_dur_sub":"Tutte le frequenze"});
+  Object.assign(XTRA.lo,{"fav_dur_tap_aria":"ປ່ຽນໄລຍະເວລາ","fav_all_dur":"ໄລຍະເວລາດຽວກັນທັງໝົດ","fav_all_dur_sub":"ທຸກຄວາມຖີ່"});
+  Object.assign(XTRA.hi,{"fav_dur_tap_aria":"अवधि बदलें","fav_all_dur":"सभी के लिए एक ही अवधि","fav_all_dur_sub":"सभी आवृत्तियाँ"});
+  Object.assign(XTRA.zh,{"fav_dur_tap_aria":"更改时长","fav_all_dur":"全部使用相同时长","fav_all_dur_sub":"所有频率"});
+  Object.assign(XTRA.zht,{"fav_dur_tap_aria":"更改時長","fav_all_dur":"全部使用相同時長","fav_all_dur_sub":"所有頻率"});
   function own(o,k){ return !!o&&Object.prototype.hasOwnProperty.call(o,k); }
   function i18nPack(){ return LOHI_I18N[lang]||FULL_I18N[lang]||null; }
   function languageTag(){ return lang==="zh"?"zh-Hans":lang==="zht"?"zh-Hant":lang; }
@@ -4263,6 +4422,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     $("pwPrivacyLink").textContent=t("pw_privacy_link"); $("pwTermsLink").textContent=t("pw_terms_link");
     $("pwCodeLink").textContent=t("pw_code_link"); $("pwCodeLink").hidden=!isAndroidNative()||!$("pwCodeBox").hidden;
     $("pwCodeInput").placeholder=t("pw_code_ph"); $("pwCodeInput").setAttribute("aria-label",t("pw_code_ph")); $("pwCodeOk").textContent=t("pw_code_ok");
+    pwWebText();
   }
   /* Code d acces pour la revue Google Play (Android seulement) : le reviseur
      n a ni abonnement ni moyen de paiement, Google exige un contournement
@@ -4286,6 +4446,86 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   $("pwCodeLink").addEventListener("click",function(){ $("pwCodeLink").hidden=true; $("pwCodeBox").hidden=false; $("pwCodeInput").focus(); });
   $("pwCodeOk").addEventListener("click",pwCodeTry);
   $("pwCodeInput").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); pwCodeTry(); } });
+  /* AURALIS_WEB_SUB_V1 (2026-11-29) -- Abonnement web reconnu dans l app installee.
+     Un abonnement achete sur aura-lis.ca (Individuel ou Famille) ouvre aussi
+     l app : connexion par courriel + code a 6 chiffres, comme sur le site
+     (voir /api/app/* dans auralis-site/web-auth.js). Le serveur renvoie un
+     jeton de session et la date jusqu a laquelle l acces est paye (until) :
+     l app reste ouverte jusqu a cette date meme hors connexion et revalide le
+     jeton a chaque demarrage (abonnement arrete, appareil deconnecte depuis
+     /compte...). Aucun lien d achat ni prix ici : l app ne fait que
+     reconnaitre un abonnement existant (Apple 3.1.3(b), Google Play). */
+  var WEBSUB=(function(){
+    var K="auralis_websub_v1", API="https://aura-lis.ca/api/app/";
+    function get(){ try{ var v=JSON.parse(localStorage.getItem(K)||"null"); return v&&v.token?v:null; }catch(e){ return null; } }
+    function set(v){ try{ if(v)localStorage.setItem(K,JSON.stringify(v)); else localStorage.removeItem(K); }catch(e){} }
+    function granted(){ var v=get(); return !!(v&&v.until>Date.now()); }
+    function req(m,path,body,tok){
+      var ctl=window.AbortController?new AbortController():null, tm=ctl?setTimeout(function(){ ctl.abort(); },15000):0, h={};
+      if(body)h["content-type"]="application/json"; if(tok)h.authorization="Bearer "+tok;
+      return fetch(API+path,{method:m,headers:h,body:body?JSON.stringify(body):undefined,signal:ctl?ctl.signal:undefined,cache:"no-store"})
+        .then(function(r){ clearTimeout(tm); return r.json().catch(function(){ return {}; }).then(function(d){ return {status:r.status,data:d||{}}; }); },
+              function(e){ clearTimeout(tm); throw e; }); }
+    function mailLang(){ return lang==="fr"||lang==="es"?lang:"en"; }
+    return {
+      has:function(){ return !!get(); },
+      granted:granted,
+      email:function(){ var v=get(); return v?v.email||"":""; },
+      code:function(email){ return req("POST","code",{email:email,lang:mailLang()}); },
+      verify:function(email,code){ return req("POST","verify",{email:email,code:code}).then(function(r){
+        if(r.status===200&&r.data.token)set({token:r.data.token,email:r.data.email||email,until:(+r.data.until||0)*1000,plan:r.data.plan||""});
+        return r; }); },
+      /* Vrai si l acces est ouvert. Sans reseau (ou serveur en panne), on garde
+         la date connue ; 401 = session fermee (deconnexion, appareil en trop). */
+      refresh:function(){ var v=get(); if(!v)return Promise.resolve(false);
+        return req("GET","status",null,v.token).then(function(r){
+          if(r.status===401){ set(null); return false; }
+          if(r.status===200){ v.until=r.data.access?(+r.data.until||0)*1000:0; if(r.data.email)v.email=r.data.email; if(r.data.plan)v.plan=r.data.plan; set(v); }
+          return granted(); }, function(){ return granted(); }); },
+      logout:function(){ var v=get(); set(null); if(v)req("POST","logout",{},v.token).catch(function(){}); }
+    };
+  })();
+  var _pwWebMail="";
+  function pwWebText(){
+    $("pwWebLink").textContent=t("pw_web_link"); $("pwWebLink").hidden=!NativeStore.on()||!$("pwWebBox").hidden;
+    $("pwWebIntro").textContent=t("pw_web_intro");
+    $("pwWebEmail").placeholder=t("pw_web_email_ph"); $("pwWebEmail").setAttribute("aria-label",t("pw_web_email_ph"));
+    $("pwWebSend").textContent=t("pw_web_send");
+    $("pwWebCode").placeholder=t("pw_web_code_ph"); $("pwWebCode").setAttribute("aria-label",t("pw_web_code_ph"));
+    $("pwWebOk").textContent=t("pw_web_ok"); }
+  function pwWebMsg(m){ var e=$("pwWebMsg"); if(m){ e.textContent=m; e.hidden=false; } else e.hidden=true; }
+  var PW_WEB_ERR={email:"pw_web_bad_email",wait:"pw_web_wait",bad:"pw_web_bad_code",expired:"pw_web_expired",tries:"pw_web_tries",noaccess:"pw_web_noaccess"};
+  function pwWebFail(r){ pwWebMsg(null); pwErr(t(!r?"pw_web_net":PW_WEB_ERR[r.data&&r.data.error]||"pw_error")); }
+  $("pwWebLink").addEventListener("click",function(){ $("pwWebLink").hidden=true; $("pwWebBox").hidden=false; pwErr(null); $("pwWebEmail").focus(); });
+  function pwWebSend(){ var em=$("pwWebEmail").value.trim(), b=$("pwWebSend"); pwErr(null); pwWebMsg(null);
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ pwErr(t("pw_web_bad_email")); return; }
+    b.disabled=true;
+    WEBSUB.code(em).then(function(r){ b.disabled=false;
+      if(r.status!==200){ pwWebFail(r); return; }
+      _pwWebMail=em; $("pwWebCodeRow").hidden=false; $("pwWebCode").value=""; pwWebMsg(t("pw_web_sent")); $("pwWebCode").focus();
+    },function(){ b.disabled=false; pwWebFail(null); }); }
+  function pwWebVerify(){ var c=$("pwWebCode").value.replace(/\D/g,""), b=$("pwWebOk"); pwErr(null);
+    if(c.length!==6){ pwErr(t("pw_web_bad_code")); return; }
+    b.disabled=true;
+    WEBSUB.verify(_pwWebMail||$("pwWebEmail").value.trim(),c).then(function(r){ b.disabled=false;
+      if(!(r.status===200&&WEBSUB.granted())){ pwWebFail(r); return; }
+      $("pwWebCode").value=""; $("pwWebCode").blur(); pwWebMsg(null);
+      $("pwWebBox").hidden=true; $("pwWebCodeRow").hidden=true; _gateDone=true; _pwShown=false; show("home");
+    },function(){ b.disabled=false; pwWebFail(null); }); }
+  $("pwWebSend").addEventListener("click",pwWebSend);
+  $("pwWebOk").addEventListener("click",pwWebVerify);
+  $("pwWebEmail").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); pwWebSend(); } });
+  $("pwWebCode").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); pwWebVerify(); } });
+  /* Section des Reglages : courriel connecte + deconnexion de cet appareil.
+     Apres deconnexion, un abonnement de la boutique garde l app ouverte. */
+  function webRender(){ var sec=$("webSec"); if(!sec)return;
+    var on=NativeStore.on()&&WEBSUB.has(); sec.hidden=!on; if(!on)return;
+    $("webHead").textContent=t("web_head");
+    $("webState").textContent=t(WEBSUB.granted()?"web_state":"web_state_off").replace("{e}",WEBSUB.email());
+    $("webLogout").textContent=t("web_logout"); }
+  $("webLogout").addEventListener("click",function(){ WEBSUB.logout(); webRender();
+    NativeStore.status().then(function(st){ entOk(st); if(!(st&&st.entitled)&&!pwCodeGranted())openPaywall(st); })
+      .catch(function(){ if(!pwCodeGranted()&&!recentEnt())openPaywall(null); }); });
   /* AURALIS_PAYWALL_ANNUAL_V1 -- Mensuel / Annuel. L annuel n apparait que si la
      boutique renvoie son prix (priceYear) : tant que le produit n est pas cree
      dans App Store Connect / Play Console, l ecran reste celui du mensuel. */
@@ -4330,7 +4570,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   });
   NativeStore.onChange(function(st){
     if(st&&st.entitled&&_pwShown){ _pwShown=false; show("home"); }
-    else if(st&&!st.entitled&&!_pwShown&&!pwCodeGranted()&&!offlineGrace()){ openPaywall(st); }
+    else if(st&&!st.entitled&&!_pwShown&&!pwCodeGranted()&&!WEBSUB.granted()&&!offlineGrace()){ openPaywall(st); }
   });
   /* Appele en toute fin de demarrage, une fois la langue et le volume prets.
      Web et Android (pas encore de plugin de facturation) : aucun mur, l app
@@ -4343,7 +4583,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     try{ var t0=+localStorage.getItem(ENT_KEY)||0; return Date.now()-t0<30*864e5; }catch(e){ return false; } }
   /* AURALIS_SUB_SETTINGS_V1 : section Abonnement des Reglages (abonne actif seulement). */
   function subPlan(st){ if(st&&st.plan)return st.plan; try{ return localStorage.getItem("auralis_plan")||""; }catch(e){ return ""; } }
-  function subRender(keepMsg){ var sec=$("subSec"); if(!sec)return;
+  function subRender(keepMsg){ webRender(); var sec=$("subSec"); if(!sec)return;
     if(!NativeStore.on()){ sec.hidden=true; return; }
     NativeStore.status().then(function(st){
       if(!st||!st.entitled){ sec.hidden=true; return; }
@@ -4366,9 +4606,19 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     OFF.init();
     function open(){ _gateDone=true; show("home"); }
     if(!NativeStore.on()||pwCodeGranted()){ open(); return; }
-    NativeStore.status().then(function(st){ entOk(st); if(st&&st.entitled||offlineGrace())open(); else openPaywall(st); })
-      .catch(function(){ if(offlineGrace()||recentEnt()){ open(); gateRecheck(1); } else openPaywall(null); });
+    if(WEBSUB.granted()){ open(); webRecheck(); return; }
+    NativeStore.status().then(function(st){ entOk(st); if(st&&st.entitled||offlineGrace())open(); else webOr(st,open); })
+      .catch(function(){ if(offlineGrace()||recentEnt()){ open(); gateRecheck(1); } else webOr(null,open); });
   }
+  /* AURALIS_WEB_SUB_V1 : jeton web dont la date est depassee (renouvellement
+     pas encore vu ici) : on demande au serveur avant d afficher le mur. */
+  function webOr(st,open){ if(!WEBSUB.has()){ openPaywall(st); return; }
+    WEBSUB.refresh().then(function(ok){ if(ok)open(); else openPaywall(st); }); }
+  /* Ouverte grace au jeton web : revalidation en arriere-plan. S il ne vaut
+     plus rien, un abonnement de la boutique prend le relais, sinon le mur. */
+  function webRecheck(){ WEBSUB.refresh().then(function(ok){ if(ok||_pwShown||pwCodeGranted())return;
+    NativeStore.status().then(function(st){ entOk(st);
+      if(!(st&&st.entitled)&&!_pwShown&&!pwCodeGranted()&&!WEBSUB.granted())openPaywall(st); }).catch(function(){}); }); }
   /* AURALIS_BILLING_BOOT_V1 (2026-11-10) : un rejet de status() veut dire que la
      boutique n a pas repondu, pas "pas abonne". Un abonne confirme sur cet
      appareil dans les 30 derniers jours entre donc normalement ; on reverifie
@@ -4376,7 +4626,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   function recentEnt(){ try{ var t0=+localStorage.getItem(ENT_KEY)||0; return Date.now()-t0<30*864e5; }catch(e){ return false; } }
   function gateRecheck(n){ if(n>3)return;
     setTimeout(function(){ NativeStore.status().then(function(st){ entOk(st);
-      if(st&&!st.entitled&&!_pwShown&&!pwCodeGranted())openPaywall(st); })
+      if(st&&!st.entitled&&!_pwShown&&!pwCodeGranted()&&!WEBSUB.granted())openPaywall(st); })
       .catch(function(){ gateRecheck(n+1); }); },n*20000); }
   /* Point d entree unique de toute lecture : deverrouille, attend la reprise
      du contexte, puis demarre. Le drapeau evite qu un second appui pendant
@@ -4428,7 +4678,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   (function(){ var byName={}; LIB.forEach(function(m){ byName[m.n]=m.f; }); var ch=false;
     favSlots.forEach(function(f){ if(f&&f.steps)f.steps.forEach(function(s){ if(s&&!s.manual&&byName[s.n]!=null&&s.f!==byName[s.n]){ s.f=byName[s.n]; ch=true; } }); });
     if(ch)try{ localStorage.setItem("auralis_favorites",JSON.stringify(favSlots)); }catch(e){} })();
-  function saveFavSlots(){ try{ localStorage.setItem("auralis_favorites",JSON.stringify(favSlots)); }catch(e){} if(FAV_CLOUD)FAV_CLOUD.changed(); }
+  function saveFavSlots(){ try{ localStorage.setItem("auralis_favorites",JSON.stringify(favSlots)); }catch(e){} if(FAV_CLOUD)FAV_CLOUD.changed(); favBakChanged(); }
   /* FAV_CLOUD_V1 (2026-11-19) : version web seulement (aura-lis.ca, session de
      l abonnement web). Les favoris suivent le compte (/api/web/favoris) : avant,
      ils ne vivaient que dans le localStorage, que Safari efface apres 7 jours
@@ -4596,7 +4846,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     if($("binPresets")){ $("binPageTitle").textContent=t("home_bin"); $("binStepTitle").textContent=t("bin_tune_title"); $("binPickHint").textContent=t("bin_pick_hint"); $("binPresetsLabel").textContent=t("bin_presets_label"); $("binHeadphones").textContent=t("bin_headphones"); $("binTimerLabel").textContent=t("timer_label"); $("binDurationLabel").textContent=t("timer_label"); $("binComfort").textContent=t("bin_comfort"); renderBinPresets(); binUpdateUi(); ambTexts(); }
     $("favAddMore").textContent=t("fav_add_more"); $("favPlaySel").textContent=t("fav_play_sel"); $("favNextCancel").textContent=t("fav_cancel");
     $("mFavBtn").textContent=t("fav_from_manual");
-    $("favRecapAdd").textContent=t("fav_add"); $("favRecapPlay").textContent=t("fav_play_now"); $("favRecapSave").textContent=t("fav_save_as_fav"); $("favRecapCancel").textContent=t("fav_cancel");
+    $("favRecapAdd").textContent=t("fav_add"); $("favRecapAllDur").textContent=t("fav_all_dur"); $("favRecapPlay").textContent=t("fav_play_now"); $("favRecapSave").textContent=t("fav_save_as_fav"); $("favRecapCancel").textContent=t("fav_cancel");
     $("favNameSave").textContent=t("fav_save"); $("favNameInput").placeholder=t("fav_name_ph");
     $("setTitle").textContent=t("set_title"); $("setAnimLbl").textContent=t("set_anim");
     $("setAnimFull").textContent=t("set_anim_full"); $("setAnimReduced").textContent=t("set_anim_reduced"); $("setAnimOff").textContent=t("set_anim_off");
@@ -6757,7 +7007,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   try{ var _ap=JSON.parse(localStorage.getItem("auralis_atl_presets")||"[]");
     if(Array.isArray(_ap))_ap.forEach(function(p,i){ if(p&&typeof p.name==="string"&&p.s)atlPresets.push({id:String(p.id||("p"+i)),name:atlNameRaw(p.name)||"—",s:atlClean(p.s)}); }); }catch(e){}
   function atlSaveLast(){ try{ localStorage.setItem("auralis_atl_last",JSON.stringify(atl)); }catch(e){} }
-  function atlSaveAll(){ try{ localStorage.setItem("auralis_atl_presets",JSON.stringify(atlPresets)); return true; }catch(e){ return false; } }
+  function atlSaveAll(){ favBakChanged(); try{ localStorage.setItem("auralis_atl_presets",JSON.stringify(atlPresets)); return true; }catch(e){ return false; } }
   function atlBeatAt(s,p){ if(s.bm!=="ramp")return s.beat; p=Math.max(0,Math.min(1,p||0));
     var u=s.back?(p<.5?p*2:(1-p)*2):p; if(s.curve==="soft")u=u*u*(3-2*u); return s.from+(s.to-s.from)*u; }
   function atlElapsed(live){ if(!(bin.duration>0))return 0; var e=bin.duration*60-bin.remaining;
@@ -7016,6 +7266,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
       el.appendChild(row);
     });
     favJustSaved=-1;
+    if(favBak)favBak.append(el);
   }
   /* AURALIS_SHARE_V1 (2026-11-07) -- partager un favori par lien ou code QR.
      Lien https://aura-lis.ca/p#1.<base64url(JSON)> : le protocole voyage dans le
@@ -7098,7 +7349,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     favSlots[slot]={name:p.name,steps:p.steps.slice()};
     try{ localStorage.setItem("auralis_favorites",JSON.stringify(favSlots)); }
     catch(e){ favSlots[slot]=null; flashMsg(t("pw_error")); return; }
-    if(FAV_CLOUD)FAV_CLOUD.changed();
+    if(FAV_CLOUD)FAV_CLOUD.changed(); favBakChanged();
     favJustSaved=slot; shDone(p); show("favList"); renderFavList(); flashMsg(t("share_in_saved")); });
   function shQrSvg(text){ try{ var q=QRGEN(0,"M"); q.addData(text); q.make(); var n=q.getModuleCount(),d="";
       for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+="M"+(c+4)+" "+(r+4)+"h1v1h-1z";
@@ -7159,9 +7410,21 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     var fp=favBuild.fromPlay; favBuild=null; $("libTitle").textContent=t("tab_freq"); favManualLabel(); show(fp?"play":"lib"); });
 
   var favKb={mode:"duration",kb:""};
-  function openFavKeypad(mode){ favKb.mode=mode; favKb.kb=""; renderFavKeypad(); show("favKeypad"); }
+  function openFavKeypad(mode){ favKb.mode=mode; favKb.kb=""; favKb.fresh=false; renderFavKeypad(); show("favKeypad"); }
+  /* AURALIS_FAV_DUR_EDIT_V1 : changer la duree d une etape (i) ou de toutes (i=-1).
+     Le clavier affiche la duree actuelle ; le premier chiffre la remplace. */
+  function openFavDurEdit(i){ var st=favBuild.steps, cur=i>=0?st[i].m:st[0].m;
+    if(i<0&&!st.every(function(s){ return s.m===cur; }))cur=null;
+    favKb.mode=i>=0?"editDur":"allDur"; favKb.idx=i; favKb.kb=cur?String(cur):""; favKb.fresh=true;
+    renderFavKeypad(); show("favKeypad"); }
   function renderFavKeypad(){
-    if(favKb.mode==="duration"){
+    if(favKb.mode==="editDur"||favKb.mode==="allDur"){
+      var es=favKb.mode==="editDur"?favBuild.steps[favKb.idx]:null;
+      $("favKbTitle").textContent=t("fav_dur_title");
+      $("favKbSub").textContent=es?stepName(es)+"  —  "+es.f.toFixed(es.manual?4:2)+" Hz":t("fav_all_dur_sub")+" ("+favBuild.steps.length+")";
+      $("favKbVal").textContent=(favKb.kb||"—")+" "+unitText("unit_minute","min");
+      $("favKbHint").textContent=t("fav_dur_hint");
+    } else if(favKb.mode==="duration"){
       $("favKbTitle").textContent=t("fav_dur_title");
       $("favKbSub").textContent=favBuild.pending.manual?t("manual_title")+"  —  "+formatPlayerHz(favBuild.pending.f,4)+" Hz":stepName(favBuild.pending)+"  —  "+favBuild.pending.f.toFixed(4)+" Hz";
       $("favKbVal").textContent=(favKb.kb||"—")+" "+unitText("unit_minute","min");
@@ -7173,10 +7436,16 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
       $("favKbHint").textContent=t("fav_hz_range");
     }
   }
-  function favKbDigit(d){ var max=(favKb.mode==="duration")?2:9; if(favKb.kb.length>=max)return; if(d==="."){ if(favKb.mode==="duration"||favKb.kb.indexOf(".")>=0)return; }
+  function favKbDigit(d){ var dm=favKb.mode==="duration"||favKb.mode==="editDur"||favKb.mode==="allDur"; if(favKb.fresh){ favKb.kb=""; favKb.fresh=false; } var max=dm?2:9; if(dm&&d===".")return; if(favKb.kb.length>=max)return; if(d==="."){ if(favKb.mode==="duration"||favKb.kb.indexOf(".")>=0)return; }
     else if(favKb.mode!=="duration"&&/\.\d{4}$/.test(favKb.kb))return; favKb.kb+=d; renderFavKeypad(); }
-  function favKbBack(){ favKb.kb=favKb.kb.slice(0,-1); renderFavKeypad(); }
+  function favKbBack(){ favKb.fresh=false; favKb.kb=favKb.kb.slice(0,-1); renderFavKeypad(); }
   function favKbOk(){
+    if(favKb.mode==="editDur"||favKb.mode==="allDur"){
+      var em=parseInt(favKb.kb,10);
+      if(!favKb.kb||isNaN(em)||em<1||em>60){ flashMsg(t("fav_dur_err")); return; }
+      favBuild.steps=favBuild.steps.map(function(s,j){ return (favKb.mode==="allDur"||j===favKb.idx)?Object.assign({},s,{m:em}):s; });
+      show("favRecap"); renderFavRecap(); return;
+    }
     if(favKb.mode==="duration"){
       var mn=parseInt(favKb.kb,10);
       if(!favKb.kb||isNaN(mn)||mn<1||mn>60){ flashMsg(t("fav_dur_err")); return; }
@@ -7196,6 +7465,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   });
   $("favKbOk").addEventListener("click",favKbOk);
   $("favKbBack").addEventListener("click",function(){
+    if(favBuild&&(favKb.mode==="editDur"||favKb.mode==="allDur")){ show("favRecap"); renderFavRecap(); return; }
     /* Venu du lecteur manuel sans rien ajouter encore : on y retourne. */
     if(favBuild&&favBuild.fromPlay&&!favBuild.steps.length){ favBuild=null; $("libTitle").textContent=t("tab_freq"); favManualLabel(); show("play"); return; }
     show("lib"); });
@@ -7217,9 +7487,11 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   function renderFavRecap(){
     $("favRecapTitle").textContent=t("fav_recap_title");
     var el=$("favRecapSteps"); el.innerHTML="";
+    $("favRecapAllDur").hidden=favBuild.steps.length<2;
     favBuild.steps.forEach(function(s,i){
       var li=document.createElement("li");
-      li.innerHTML='<span class="si">'+(i+1)+'</span><span class="sn">'+htmlText(stepShort(s))+'</span><span class="sh">'+s.f.toFixed(s.manual?4:2)+' Hz</span><span class="sm">'+s.m+' '+htmlText(unitText("unit_minute_short","m"))+'</span><span class="rm">✕</span>';
+      li.innerHTML='<span class="si">'+(i+1)+'</span><span class="sn">'+htmlText(stepShort(s))+'</span><span class="sh">'+s.f.toFixed(s.manual?4:2)+' Hz</span><button type="button" class="sm smbtn" aria-label="'+htmlText(t("fav_dur_tap_aria"))+'">'+s.m+' '+htmlText(unitText("unit_minute_short","m"))+' ✎</button><span class="rm">✕</span>';
+      li.querySelector(".smbtn").addEventListener("click",function(){ openFavDurEdit(i); });
       li.querySelector(".rm").addEventListener("click",function(){
         favBuild.steps.splice(i,1);
         if(!favBuild.steps.length) favBuildCancelHome(); else renderFavRecap();
@@ -7229,6 +7501,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   }
   $("favRecapBack").addEventListener("click",favBuildCancelHome);
   $("favRecapCancel").addEventListener("click",favBuildCancelHome);
+  $("favRecapAllDur").addEventListener("click",function(){ openFavDurEdit(-1); });
   $("favRecapAdd").addEventListener("click",function(){
     if(favBuild.steps.length>=favStepMax()){ favMaxStepsMsg(); return; }
     enterFavPicker();
@@ -7254,6 +7527,99 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     favBuild=null; $("libTitle").textContent=t("tab_freq"); favManualLabel();
     show("favList"); renderFavList();
   });
+
+  /* AURALIS_FAV_BACKUP_V1 (2026-11-22) -- ne plus perdre ses favoris.
+     1. App native : copie automatique des favoris et des preregles de l Atelier
+        dans Library/auralis-sauvegarde-favoris.json (iOS : sauvegarde iCloud ;
+        Android : filesDir, inclus dans la sauvegarde Google). Au demarrage, si
+        le localStorage n en a plus aucun alors que le fichier en a, ils sont remis.
+     2. Exporter / Importer un fichier (toutes plateformes), en bas de Mes favoris.
+        L import ajoute sans doublon et n ecrase rien. */
+  var favBak=(function(){
+    var FILE="auralis-sauvegarde-favoris.json", DIR="LIBRARY", ready=false, last=null, busy=false, again=false, box=null;
+    function C(){ return window.Capacitor; }
+    function fs(){ var c=C(); return c&&c.Plugins&&c.Plugins.Filesystem; }
+    function native(){ try{ var c=C(); return !!(c&&c.isNativePlatform&&c.isNativePlatform()&&fs()); }catch(e){ return false; } }
+    function content(){ return {favorites:favSlots.filter(Boolean), atl:atlPresets.slice()}; }
+    function write(){ if(!native()||!ready)return;
+      var c=content(), b=JSON.stringify(c); if(b===last)return;
+      if(busy){ again=true; return; } busy=true;
+      var data=JSON.stringify({app:"Auralis", type:"auralis-favoris", v:1, date:new Date().toISOString(), favorites:c.favorites, atl:c.atl});
+      fs().writeFile({path:FILE, directory:DIR, data:data, encoding:"utf8"})
+        .then(function(){ last=b; }, function(e){ console.warn("[Auralis] sauvegarde des favoris :", e&&e.message||e); })
+        .then(function(){ busy=false; if(again){ again=false; write(); } }); }
+    function key(f){ return JSON.stringify([f.name, f.steps.map(function(s){ return [s.n, s.f, s.m]; })]); }
+    function okFav(f, maxSteps){ return !!f&&typeof f.name==="string"&&Array.isArray(f.steps)&&f.steps.length>0&&f.steps.length<=maxSteps
+      &&f.steps.every(function(s){ return !!s&&typeof s.n==="string"&&typeof s.f==="number"&&isFinite(s.f)&&s.f>0&&s.f<=20000
+        &&typeof s.m==="number"&&Math.floor(s.m)===s.m&&s.m>=1&&s.m<=60; }); }
+    /* restore : remet tout (jusqu a 50, comme un ancien abonne Plus) ;
+       import : memes limites qu un favori cree a la main. */
+    function addFavs(list, restore){ var seen={}, r={added:0, full:0};
+      favSlots.forEach(function(f){ if(f&&Array.isArray(f.steps))seen[key(f)]=1; });
+      list.forEach(function(f){ if(!okFav(f, restore?FAV_STEP_MAX_PLUS:favStepMax()))return;
+        f=JSON.parse(JSON.stringify(f)); f.name=f.name.slice(0,24)||t("fav_default_name"); if(seen[key(f)])return;
+        var slot=-1, n=restore?FAV_MAX_PLUS:favMax();
+        for(var i=0;i<n;i++)if(!favSlots[i]){ slot=i; break; }
+        if(slot<0){ r.full++; return; }
+        favSlots[slot]=f; seen[key(f)]=1; r.added++; });
+      if(r.added)saveFavSlots();
+      return r; }
+    function addAtl(list){ var seen={}, n=0;
+      atlPresets.forEach(function(p){ seen[p.name+"|"+JSON.stringify(p.s)]=1; });
+      list.forEach(function(p, i){ if(!p||typeof p.name!=="string"||!p.s||atlPresets.length>=ATL_MAX)return;
+        var q={id:String(p.id||("p"+Date.now()+i)), name:atlNameRaw(p.name)||"—", s:atlClean(p.s)}, k=q.name+"|"+JSON.stringify(q.s);
+        if(seen[k])return; seen[k]=1; atlPresets.push(q); n++; });
+      if(n)atlSaveAll();
+      return n; }
+    function refresh(){ try{ if($("vFavList").classList.contains("on"))renderFavList(); }catch(e){} }
+    function init(){ if(!native()){ ready=true; return; }
+      fs().readFile({path:FILE, directory:DIR, encoding:"utf8"})
+        .then(function(r){ try{ return JSON.parse(String(r&&r.data||"")); }catch(e){ return null; } }, function(){ return null; })
+        .then(function(o){ var n=0;
+          if(o&&Array.isArray(o.favorites)&&!favSlots.some(Boolean))n+=addFavs(o.favorites, true).added;
+          if(o&&Array.isArray(o.atl)&&!atlPresets.length)n+=addAtl(o.atl);
+          ready=true;
+          if(n){ flashMsg(t("fav_restored")); refresh(); }
+          write(); }); }
+    function pad(x){ return (x<10?"0":"")+x; }
+    function exportFile(){ var c=content();
+      if(!c.favorites.length&&!c.atl.length){ flashMsg(t("fav_exp_empty")); return; }
+      var d=new Date(), name="Auralis-favoris-"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+".json";
+      var data=JSON.stringify({app:"Auralis", type:"auralis-favoris", v:1, date:d.toISOString(), favorites:c.favorites, atl:c.atl}, null, 1);
+      var cap=C();
+      if(native()&&cap.isPluginAvailable&&cap.isPluginAvailable("Share")){
+        fs().writeFile({path:name, directory:"CACHE", data:data, encoding:"utf8"})
+          .then(function(r){ return cap.Plugins.Share.share({title:t("fav_export"), files:[r.uri], dialogTitle:t("fav_export")}); })
+          .catch(function(e){ if(!/cancel/i.test(String(e&&e.message||e)))flashMsg(t("fav_exp_err")); });
+        return; }
+      try{ var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([data], {type:"application/json"})); a.download=name;
+        document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      }catch(e){ flashMsg(t("fav_exp_err")); } }
+    function importText(txt){ var o=null; try{ o=JSON.parse(txt); }catch(e){}
+      if(!o||(!Array.isArray(o.favorites)&&!Array.isArray(o.atl))){ flashMsg(t("fav_imp_bad")); return; }
+      var r=Array.isArray(o.favorites)?addFavs(o.favorites, false):{added:0, full:0};
+      var na=Array.isArray(o.atl)?addAtl(o.atl):0, n=r.added+na;
+      flashMsg(n?t("fav_imp_ok").replace("{n}", n)+(r.full?" · "+t("fav_imp_full").replace("{n}", r.full):"")
+        :(r.full?t("fav_imp_full").replace("{n}", r.full):t("fav_imp_none")));
+      renderFavList(); }
+    function build(){ box=document.createElement("div"); box.className="favbak";
+      box.innerHTML='<p class="favbaknote"></p><button type="button" class="manualbtn" data-b="exp"></button><button type="button" class="manualbtn" data-b="imp"></button><input type="file" hidden>';
+      var inp=box.querySelector("input");
+      box.querySelector('[data-b="exp"]').addEventListener("click", exportFile);
+      box.querySelector('[data-b="imp"]').addEventListener("click", function(){ inp.value=""; inp.click(); });
+      inp.addEventListener("change", function(){ var f=inp.files&&inp.files[0]; if(!f)return;
+        if(f.size>512000){ flashMsg(t("fav_imp_bad")); return; }
+        var rd=new FileReader(); rd.onload=function(){ importText(String(rd.result||"")); }; rd.onerror=function(){ flashMsg(t("fav_imp_bad")); }; rd.readAsText(f); }); }
+    function append(el){ if(!box)build();
+      box.querySelector(".favbaknote").textContent=t("fav_bak_note");
+      box.querySelector('[data-b="exp"]').textContent="⇪ "+t("fav_export");
+      box.querySelector('[data-b="imp"]').textContent="⇩ "+t("fav_import");
+      el.appendChild(box); }
+    document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="hidden")write(); });
+    init();
+    return {write:write, append:append, importText:importText};
+  })();
+  function favBakChanged(){ if(favBak)favBak.write(); }
 
   // ---------- fond de particules ----------
   var Particles=null;
@@ -7384,7 +7750,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   function medQJump(s){if(!med.q.on||!med.q.order)return false;var p=med.q.order.indexOf(medTrack(s.id));if(p<0)return false;med.q.idx=p;medQLabel();medPlay(s);return true;}
   function medQStart(){if(med.q.on){medQClear();medStopCurrent();return;}var order=[];for(var k=0;k<MEDMUSIC.length;k++)if(med.filter==="all"||MEDMUSIC[k].cat===med.filter)order.push(k);if(SHUF.on("med"))order=shuffled(order);med.q.on=true;med.q.idx=0;med.q.order=order;medQLabel();medPlay(MEDMUSIC[order[0]]);}
   function medSetVol(s,pct){med.vol[s.id]=pct;if(med.el&&med.playingId===s.id)med.el.volume=Math.max(0,Math.min(1,pct/100));}
-  function medRender(){var box=$("medTracks");if(!box)return;box.innerHTML="";var shown=0;MEDMUSIC.forEach(function(s){if(med.filter!=="all"&&s.cat!==med.filter)return;shown++;if(med.vol[s.id]===undefined)med.vol[s.id]=s.vol;var card=document.createElement("article");card.className="medcard"+(med.playingId===s.id?" playing":"")+(med.selectedId===s.id?" selected":"");card.id="medCard_"+s.id;card.style.setProperty("--tc",s.tc);card.innerHTML='<div class="medart"><img alt=""></div><div class="medcardbody"><b></b><i></i></div><button class="medcardplay" id="medPlay_'+s.id+'" type="button">'+(medIsOn(s)?"❚❚":"▶")+'</button>';medSetCover(card.querySelector("img"),s);card.querySelector("b").textContent=t(s.key);card.querySelector("i").textContent=t(s.sub);if(s.nw){var nb=document.createElement("span");nb.className="mednew";nb.textContent=t("med_new");card.appendChild(nb);}var pl=card.querySelector("button");pl.setAttribute("aria-label",t(s.key));pl.addEventListener("click",function(e){e.stopPropagation();medToggle(s);});card.addEventListener("click",function(){medOpenTrack(s);});box.appendChild(card);});$("medCount").textContent=shown+" / "+MEDMUSIC.length;if(typeof PianoKeys!=="undefined"&&PianoKeys)PianoKeys.kick();}
+  function medRender(){musicStudioEntry();var box=$("medTracks");if(!box)return;box.innerHTML="";var shown=0;MEDMUSIC.forEach(function(s){if(med.filter!=="all"&&s.cat!==med.filter)return;shown++;if(med.vol[s.id]===undefined)med.vol[s.id]=s.vol;var card=document.createElement("article");card.className="medcard"+(med.playingId===s.id?" playing":"")+(med.selectedId===s.id?" selected":"");card.id="medCard_"+s.id;card.style.setProperty("--tc",s.tc);card.innerHTML='<div class="medart"><img alt=""></div><div class="medcardbody"><b></b><i></i></div><button class="medcardplay" id="medPlay_'+s.id+'" type="button">'+(medIsOn(s)?"❚❚":"▶")+'</button>';medSetCover(card.querySelector("img"),s);card.querySelector("b").textContent=t(s.key);card.querySelector("i").textContent=t(s.sub);if(s.nw){var nb=document.createElement("span");nb.className="mednew";nb.textContent=t("med_new");card.appendChild(nb);}var pl=card.querySelector("button");pl.setAttribute("aria-label",t(s.key));pl.addEventListener("click",function(e){e.stopPropagation();medToggle(s);});card.addEventListener("click",function(){medOpenTrack(s);});box.appendChild(card);});$("medCount").textContent=shown+" / "+MEDMUSIC.length;if(typeof PianoKeys!=="undefined"&&PianoKeys)PianoKeys.kick();}
   function medApplyLang(){if(!$("medTitle"))return;$("medTitle").textContent=t("med_title");$("medHeroTitle").textContent=t("med_hero_title");$("medHeroSub").textContent=t("med_hero_sub");$("medDiscover").textContent=t("med_discover");$("medTakeTime").textContent=t("med_take_time");$("medNote").textContent=t("med_note");var keys=["med_filter_all","med_filter_nature","med_filter_instruments","med_filter_voyages"];Array.prototype.forEach.call($("medFilters").children,function(b,i){b.textContent=t(keys[i]);});$("medPrev").setAttribute("aria-label",t("nav_prev"));$("medNext").setAttribute("aria-label",t("nav_next"));$("medShuffle").setAttribute("aria-label",t("shuffle"));$("medRepeat").setAttribute("aria-label",t("med_repeat"));$("medDockProgress").setAttribute("aria-label",t("med_seek"));$("medLblShuffle").textContent=t("med_lbl_shuffle");$("medLblPrev").textContent=t("med_lbl_prev");$("medLblNext").textContent=t("med_lbl_next");$("medLblRepeat").textContent=t("med_lbl_repeat");medQLabel();medRender();medUpdateDock();medTimerUi();}
   function openMedMusic(){medApplyLang();show("medmusic");}
   /* ---- Lecteur plein ecran ---- */
@@ -7476,6 +7842,24 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   $("medRepeat").addEventListener("click",function(){med.repeat=!med.repeat;this.setAttribute("aria-pressed",med.repeat?"true":"false");if(med.el)med.el.loop=med.repeat&&!med.q.on;});
   $("medDockVol").addEventListener("input",function(){if(SysVol.on()){SysVol.set(parseInt(this.value,10)/100);return;}medSetVol(medSelected(),parseInt(this.value,10));});
   SysVol.onChange(function(v){ $("medDockVol").value=Math.round(v*100); gVolSync(); });
+  function musicStudioEntry(){
+    $("musicStudioEntry").hidden=!(PRO.has()||PLUS_LIVE);
+    var labels={fr:["Studio musical","Ouvrir le clavier"],es:["Estudio musical","Abrir teclado"]};
+    var copy=labels[lang]||["Music Studio","Open keyboard"];
+    $("musicStudioTitle").textContent=copy[0];
+    $("musicStudioOpen").textContent=copy[1]+" ›";
+  }
+  var studioDialog=$("musicStudioDialog"), studioFrame=$("musicStudioFrame");
+  $("musicStudioOpen").addEventListener("click",function(){
+    if(!atlPlusGate())return;
+    medFullHide();medQClear();medStopCurrent();
+    studioFrame.src="studio-musical-plus.html?lang="+encodeURIComponent(lang);
+    if(!studioDialog.open)studioDialog.showModal();
+  });
+  studioDialog.addEventListener("close",function(){studioFrame.removeAttribute("src");});
+  window.addEventListener("message",function(e){
+    if(studioDialog.open&&e.source===studioFrame.contentWindow&&e.origin===location.origin&&e.data==="auralis-studio-close")studioDialog.close();
+  });
   $("medThemeBtn").addEventListener("click",toggleTheme);
   Array.prototype.forEach.call($("medFilters").children,function(b){b.addEventListener("click",function(){med.filter=this.getAttribute("data-cat");Array.prototype.forEach.call($("medFilters").children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});medQClear();medRender();medQLabel();});});
   $("medBack").addEventListener("click",function(){medFullHide();medQClear();medStopCurrent();show("home");});

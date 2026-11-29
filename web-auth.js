@@ -107,7 +107,10 @@ export function hasAccess(u, t = now()) {
 /* Session courante (ou null). Prolonge last_seen au plus une fois par jour
    pour ne pas ecrire dans D1 a chaque requete. */
 async function getSession(request, env) {
-  const tok = getCookie(request, COOKIE);
+  return sessionByToken(env, getCookie(request, COOKIE));
+}
+
+async function sessionByToken(env, tok) {
   if (!tok || !env.DB) return null;
   const h = await sha256(tok);
   const s = await env.DB.prepare(
@@ -186,20 +189,28 @@ async function handleCode(request, env) {
   return sent ? json({ ok: true }) : json({ error: "mail" }, 502);
 }
 
-async function handleVerify(request, env) {
+/* Lit {email, code} et verifie le code : renvoie {email} si le code est bon,
+   sinon {error: Response}. */
+async function readCode(request, env) {
   const body = await readJson(request);
   const email = normEmail(body && body.email);
   const code = body && typeof body.code === "string" ? body.code.replace(/\D/g, "") : "";
-  if (!email || code.length !== 6) return json({ error: "bad" }, 400);
-  const t = now();
+  if (!email || code.length !== 6) return { error: json({ error: "bad" }, 400) };
   const row = await env.DB.prepare("SELECT * FROM login_codes WHERE email = ?").bind(email).first();
-  if (!row || row.expires_at < t) return json({ error: "expired" }, 400);
-  if (row.attempts >= CODE_MAX_TRIES) return json({ error: "tries" }, 429);
+  if (!row || row.expires_at < now()) return { error: json({ error: "expired" }, 400) };
+  if (row.attempts >= CODE_MAX_TRIES) return { error: json({ error: "tries" }, 429) };
   if ((await sha256(email + ":" + code)) !== row.code_hash) {
     await env.DB.prepare("UPDATE login_codes SET attempts = attempts + 1 WHERE email = ?").bind(email).run();
-    return json({ error: "bad", left: CODE_MAX_TRIES - row.attempts - 1 }, 400);
+    return { error: json({ error: "bad", left: CODE_MAX_TRIES - row.attempts - 1 }, 400) };
   }
+  return { email };
+}
 
+async function handleVerify(request, env) {
+  const c = await readCode(request, env);
+  if (c.error) return c.error;
+  const email = c.email;
+  const t = now();
   const tok = randomToken();
   const prevUser = await env.DB.prepare("SELECT max_devices FROM users WHERE email = ?").bind(email).first();
   await env.DB.batch([
@@ -235,8 +246,104 @@ async function handleMe(request, env) {
     customer: !!s.stripe_customer,
     devices: dev.results.map((d) => ({ device: d.device, last_seen: d.last_seen, current: d.token_hash === s.token_hash })),
     max_devices: deviceLimit(s),
-    plan: s.max_devices === MAX_DEVICES_FAMILLE ? "famille" : "individuel",
+    plan: planOf(s),
   });
+}
+
+/* ---- Application installee (Play Store, App Store) -- 2026-11-29 ----
+   Un abonnement web (Individuel ou Famille) ouvre aussi l'app installee :
+   l'acheteur du forfait Famille s'y connecte avec son courriel et le code a
+   6 chiffres, comme sur le site. L'app tourne sur https://localhost (Android)
+   ou capacitor://localhost (iOS) : pas de cookie entre ces origines et
+   aura-lis.ca, on remet donc le jeton de session dans la reponse et l'app le
+   renvoie dans l'en-tete Authorization. C'est une session ordinaire (table
+   sessions) : elle compte dans la limite d'appareils et apparait dans /compte.
+   Aucun lien d'achat ici : l'app ne fait que reconnaitre un abonnement
+   existant (regles Apple 3.1.3(b) et Google Play). */
+const APP_ORIGINS = ["https://localhost", "http://localhost", "capacitor://localhost"];
+
+function appCors(request) {
+  const o = request.headers.get("origin") || "";
+  if (!APP_ORIGINS.includes(o)) return null;
+  return {
+    "Access-Control-Allow-Origin": o,
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Max-Age": "86400",
+    Vary: "Origin",
+  };
+}
+
+function bearer(request) {
+  const m = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec((request.headers.get("authorization") || "").trim());
+  return m ? m[1] : null;
+}
+
+/* Date (s Unix) jusqu'a laquelle l'acces est assure, marge comprise ; 0 sans
+   acces. L'app s'en sert pour rester ouverte hors connexion. */
+export function accessUntil(u, t = now()) {
+  if (!hasAccess(u, t)) return 0;
+  const paid = ACCESS_STATUSES.includes(u.sub_status) && u.period_end ? u.period_end + GRACE : 0;
+  return Math.max(u.comp_until || 0, paid);
+}
+
+function planOf(u) {
+  return u && u.max_devices === MAX_DEVICES_FAMILLE ? "famille" : "individuel";
+}
+
+async function handleAppVerify(request, env) {
+  const c = await readCode(request, env);
+  if (c.error) return c.error;
+  const email = c.email;
+  const u = await env.DB.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
+  if (!hasAccess(u)) {
+    // Sans abonnement, aucune session : on ne deconnecte aucun appareil pour rien.
+    await env.DB.prepare("DELETE FROM login_codes WHERE email = ?").bind(email).run();
+    return json({ error: "noaccess" }, 403);
+  }
+  const t = now();
+  const tok = randomToken();
+  const device = (request.headers.get("origin") || "").startsWith("capacitor:") ? "iPhone/iPad · app" : "Android · app";
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM login_codes WHERE email = ?").bind(email),
+    env.DB.prepare("INSERT INTO sessions (token_hash, email, device, created_at, last_seen) VALUES (?, ?, ?, ?, ?)")
+      .bind(await sha256(tok), email, device, t, t),
+    trimSessions(env, email, deviceLimit(u)),
+  ]);
+  return json({ ok: true, token: tok, email, until: accessUntil(u), plan: planOf(u) });
+}
+
+async function handleAppStatus(request, env) {
+  const s = await sessionByToken(env, bearer(request));
+  if (!s) return json({ error: "auth" }, 401);
+  return json({ email: s.email, access: hasAccess(s), until: accessUntil(s), plan: planOf(s) });
+}
+
+async function handleAppLogout(request, env) {
+  const tok = bearer(request);
+  if (tok) await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256(tok)).run();
+  return json({ ok: true });
+}
+
+async function handleApp(request, env, p) {
+  const cors = appCors(request);
+  if (!cors) return json({ error: "origin" }, 403);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  let r;
+  try {
+    if (!env.DB) r = json({ error: "indisponible" }, 503);
+    else if (request.method === "POST" && p === "/api/app/code") r = await handleCode(request, env);
+    else if (request.method === "POST" && p === "/api/app/verify") r = await handleAppVerify(request, env);
+    else if (request.method === "GET" && p === "/api/app/status") r = await handleAppStatus(request, env);
+    else if (request.method === "POST" && p === "/api/app/logout") r = await handleAppLogout(request, env);
+    else r = json({ error: "not found" }, 404);
+  } catch (e) {
+    console.log("[auralis-web] erreur", p, e && e.message);
+    r = json({ error: "server" }, 500);
+  }
+  const h = new Headers(r.headers);
+  for (const [k, v] of Object.entries(cors)) h.set(k, v);
+  return new Response(r.body, { status: r.status, headers: h });
 }
 
 /* ---- Favoris rattaches au compte (2026-11-19) ----
@@ -413,6 +520,7 @@ async function gateApp(request, env) {
 export async function handleWeb(request, env) {
   const p = new URL(request.url).pathname;
   if (p === "/app" || p === "/app.html") return gateApp(request, env);
+  if (p.startsWith("/api/app/")) return handleApp(request, env, p);
   if (!p.startsWith("/api/auth/") && !p.startsWith("/api/web/") && p !== "/api/stripe/webhook") return null;
   if (!env.DB) return json({ error: "indisponible" }, 503);
   if (request.method !== "GET" && p !== "/api/stripe/webhook" && !sameOrigin(request)) return json({ error: "origin" }, 403);
