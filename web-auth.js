@@ -20,7 +20,9 @@
  * l'envoyer (aucun courriel ne part sans RESEND_API_KEY).
  */
 
-const MAX_DEVICES = 2;           // forfait Individuel, et acces offerts
+import { handleAppleOffer } from "./apple-offer.js";
+
+const MAX_DEVICES = 2;         // forfait Individuel, et acces offerts
 const MAX_DEVICES_FAMILLE = 4;
 const SESSION_DAYS = 180;
 const CODE_TTL = 10 * 60;        // un code vaut 10 minutes
@@ -336,6 +338,8 @@ async function handleApp(request, env, p) {
     else if (request.method === "POST" && p === "/api/app/verify") r = await handleAppVerify(request, env);
     else if (request.method === "GET" && p === "/api/app/status") r = await handleAppStatus(request, env);
     else if (request.method === "POST" && p === "/api/app/logout") r = await handleAppLogout(request, env);
+    else if (request.method === "POST" && p === "/api/app/apple-offer" && request.headers.get("origin") === "capacitor://localhost")
+      r = await handleAppleOffer(request, env, { json });
     else r = json({ error: "not found" }, 404);
   } catch (e) {
     console.log("[auralis-web] erreur", p, e && e.message);

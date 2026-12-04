@@ -44,7 +44,12 @@
     "STRIPE_PRICE_ID": "price_1US4pmBzwf0X2FdnSqtmNS3n",
     "STRIPE_PRICE_ID_FAMILLE": "price_1UTfLsBzwf0X2Fdn3kfs8Q5E",
     "STRIPE_TAX": "1",
-    "MAIL_FROM": "Auralis <connexion@mail.aura-lis.ca>"
+    "MAIL_FROM": "Auralis <connexion@mail.aura-lis.ca>",
+    // Offre promotionnelle Apple signee (apple-offer.js). La cle .p8 est le
+    // secret APPLE_IAP_KEY (wrangler secret put), jamais dans le depot.
+    "APPLE_KEY_ID": "SK83BUJXSL",
+    "APPLE_ISSUER_ID": "2c92ee90-1085-4c5a-bdf4-77d1bd5a6cc5",
+    "APPLE_BUNDLE_ID": "ca.auralis.app"
   },
   "d1_databases": [
     { "binding": "DB", "database_name": "auralis-web", "database_id": "40ff3b8e-3d62-4c17-88fe-98fd24badb0b", "migrations_dir": "migrations" }

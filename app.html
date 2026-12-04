@@ -569,6 +569,9 @@
   .pplayvolume.chakmvol input[type="range"]{accent-color:var(--mauve)}
   .pplaytransport{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:center;justify-items:center;flex:0 0 auto;width:min(100%,300px);margin:16px auto 0}
   .pplayside{display:grid;place-items:center;width:58px;height:58px;padding:0;border:1px solid var(--line);border-radius:50%;background:rgba(var(--panel-rgb),.18);color:var(--txt);cursor:pointer}
+  /* AURALIS_RESTART_LABEL_V1 : nom ecrit sous les deux boutons ronds. */
+  .pplaylbl{grid-row:2;margin-top:-6px;font-size:.72rem;line-height:1.2;color:var(--dim);text-align:center;max-width:96px}
+  .pplaylbl1{grid-column:1}.pplaylbl3{grid-column:3}
   .pplayside svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
   #vPlay .play{display:grid;place-items:center;flex:none;width:82px;height:82px;padding:0;border:2px solid var(--cyan);border-radius:50%;background:radial-gradient(circle,rgba(var(--cyan-rgb),.16),rgba(var(--panel-rgb),.13) 64%,transparent);color:var(--txt);font-size:1.7rem;font-weight:700;line-height:1;box-shadow:0 0 21px rgba(var(--cyan-rgb),.27),inset 0 0 20px rgba(var(--cyan-rgb),.08)}
   #vPlay .play.on{background:radial-gradient(circle,rgba(var(--cyan-rgb),.2),rgba(var(--panel-rgb),.16) 65%,transparent);color:var(--txt);box-shadow:0 0 27px rgba(var(--cyan-rgb),.42),inset 0 0 23px rgba(var(--cyan-rgb),.12)}
@@ -1267,6 +1270,22 @@
   .methbody .formula .fex{font-size:.76rem; color:var(--dim)}
 
   .fine{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:18px}
+  /* AURALIS_MANUAL_PULSE_V1 */
+  .mpulse{margin:0 0 14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--pan)}
+  .mpulsehead{display:flex;align-items:center;gap:12px}
+  .mpulsecopy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+  .mpulsecopy b{font-size:.95rem}
+  .mpulsecopy span{font-size:.78rem;color:var(--dim);line-height:1.35}
+  .mpulsebody{margin-top:14px}
+  .mpulsebody[hidden]{display:none}
+  .mpulserow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .mpulsebpm{display:flex;align-items:center;gap:6px}
+  .mpulsebpm button{min-width:44px;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);color:var(--txt);font:inherit;font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
+  .mpulsebpm output{min-width:84px;text-align:center;font-size:1.05rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--cyan);white-space:nowrap}
+  #mBpm{width:100%;margin:4px 0 2px}
+  @keyframes mpulsebeat{0%,100%{transform:scale(.7);opacity:.45}45%{transform:scale(1.25);opacity:1}}
+  #vPlay.isplaying.mpulsing .pplaystatus i{animation:mpulsebeat var(--mpulse-dur,1s) ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#vPlay.isplaying.mpulsing .pplaystatus i{animation:none}}
   .fine button{flex:1 1 17%; background:var(--pan); border:1px solid var(--line); color:var(--txt); font:inherit; font-size:.8rem; font-weight:700; font-variant-numeric:tabular-nums; padding:11px 2px; border-radius:9px; cursor:pointer}
   .fine button:active{background:var(--pan2)}
 
@@ -1652,6 +1671,31 @@
   #vSeq .steps{margin-top:12px;overscroll-behavior:contain}
   #vSeq .steps li{border-radius:14px}
   #vSeq .actions,#vSeq .ctl,#vSeq .disc{flex:0 0 auto}
+  /* AURALIS_SEQ_PAUSE_V1 */
+  .seqpauseico{display:inline-block;width:11px;height:13px;margin-right:10px;border-left:4px solid currentColor;border-right:4px solid currentColor;vertical-align:-1px}
+  .seqstop{flex:0 0 auto;padding:0 18px;border:1px solid var(--line2);border-radius:15px;background:transparent;color:var(--dim);font:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+  .seqstop[hidden]{display:none}
+  .seqmini{position:fixed;left:50%;bottom:calc(10px + var(--safe-bottom));transform:translateX(-50%);width:calc(100% - 20px);max-width:500px;z-index:14;display:flex;align-items:center;gap:6px;padding:7px 8px 9px 12px;border:1px solid var(--line2);border-radius:16px;background:var(--pan2);box-shadow:0 12px 30px -12px var(--shadow);overflow:hidden}
+  .seqmini[hidden]{display:none}
+  body.seqmini-on .app{padding-bottom:calc(var(--safe-bottom) + 78px)}
+  .seqminiopen{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:2px 0;border:0;background:none;color:var(--txt);font:inherit;text-align:left;cursor:pointer}
+  .seqminitxt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+  .seqminitxt small{font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}
+  .seqmini.paused .seqminitxt small{color:var(--dim)}
+  .seqminitxt b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .seqminitxt span{font-size:.74rem;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .seqminieq{flex:none;display:flex;align-items:flex-end;gap:2px;width:16px;height:16px}
+  .seqminieq i{flex:1;height:35%;border-radius:1px;background:var(--cyan)}
+  .seqmini.playing .seqminieq i{animation:seqminieq 1.1s ease-in-out infinite}
+  .seqmini.playing .seqminieq i:nth-child(2){animation-delay:-.4s}
+  .seqmini.playing .seqminieq i:nth-child(3){animation-delay:-.75s}
+  @keyframes seqminieq{0%,100%{height:30%}50%{height:100%}}
+  @media (prefers-reduced-motion:reduce){.seqmini.playing .seqminieq i{animation:none;height:70%}}
+  .seqminibtn{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid var(--cyan);border-radius:50%;background:transparent;color:var(--txt);font:inherit;font-size:.95rem;cursor:pointer}
+  .seqminibtn .seqpauseico{margin:0}
+  .seqminiclose{border-color:var(--line2);color:var(--dim);font-size:.85rem}
+  .seqminiprog{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--line)}
+  .seqminiprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--mauve))}
   :root[data-theme="light"] .seqart{opacity:.48}
   :root[data-theme="light"] .seqveil{background:radial-gradient(ellipse at 50% 50%,rgba(255,253,249,.92),rgba(255,253,249,.24) 82%),linear-gradient(180deg,rgba(250,243,234,.23),transparent 28%,rgba(250,243,234,.86))}
   :root[data-theme="light"] .seqbrand,:root[data-theme="light"] .seqstate{color:var(--dim)}
@@ -1763,12 +1807,50 @@
   #subSec .guide-replay{display:block;width:100%;margin-top:10px}
   #subSec .subyear{background:rgba(var(--cyan-rgb),.16);border-color:rgba(var(--cyan-rgb),.55)}
   #subSec .guide-replay:disabled{opacity:.6}
+  #subSec .guide-replay[hidden]{display:none}
   .guide-actions button:focus-visible,.guide-replay:focus-visible,.freq-method-link:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
   .guide-spot{position:absolute;border:2px solid var(--cyan);border-radius:16px;box-shadow:0 0 22px rgba(var(--cyan-rgb),.3);pointer-events:none}
   .guide-replay{width:100%;text-align:start}
   .freq-method-link{align-self:flex-start;margin:12px 18px 0;background:transparent;border:0;color:var(--cyan);font:inherit;font-size:.85rem;min-height:44px;padding:8px 0;text-align:start;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
   @media(max-width:360px),(max-height:600px){.guide-card{padding:18px}.guide-card h2{font-size:1.2rem}.guide-card p.guide-copy{font-size:.93rem;margin-bottom:14px}}
   /* AURALIS_ONBOARDING_CSS_END */
+  /* AURALIS_PLUS_PAGE_V1 : page Auralis Plus, maquette Codex v2 variante A.
+     Toujours sombre (fenetre promotionnelle), une seule hauteur d ecran :
+     la liste des avantages defile, les formules et le bouton restent visibles
+     (iPhone SE 375 x 667 compris). */
+  .plus-dialog{position:fixed;inset:0;width:100%;height:100%;height:100svh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#fff;overflow:hidden}
+  .plus-dialog:not([open]),.plus-dialog [hidden]{display:none!important}
+  .plus-dialog::backdrop{background:rgba(3,6,18,.72)}
+  .plus-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 20px);max-width:460px;max-height:calc(100% - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column;padding:14px 18px 14px;border:1px solid rgba(170,170,255,.38);border-radius:26px;background:radial-gradient(120% 60% at 50% 0%,#1e2a4d 0%,#0d1430 55%,#090f24 100%);box-shadow:0 24px 80px rgba(0,0,0,.6);overflow:hidden;overflow-wrap:anywhere}
+  .plus-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:1.7rem;line-height:1;cursor:pointer}
+  .plus-wave{display:block;width:150px;height:34px;margin:2px auto 0;flex:none}
+  .plus-card h2{flex:none;margin:2px 36px 10px;text-align:center;font-size:clamp(1.35rem,6.2vw,1.75rem);line-height:1.15;font-weight:700;letter-spacing:-.01em}
+  .plus-card h2 span{background:linear-gradient(90deg,#b8a4ff,#d9b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .plus-feats{flex:1 1 auto;min-height:72px;overflow-y:auto;margin:0 -6px;padding:0 6px;list-style:none;-webkit-overflow-scrolling:touch}
+  .plus-feats li{display:flex;align-items:center;gap:12px;padding:6px 0}
+  .plus-ico{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.07);color:#f5c65b}
+  .plus-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .plus-feats b{display:block;font-size:1rem;line-height:1.25}
+  .plus-feats div>span{display:block;font-size:.86rem;line-height:1.3;color:#c3c9de}
+  .plus-low{flex:none;padding-top:10px}
+  .plus-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .plus-plan{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid rgba(170,170,255,.3);border-radius:16px;background:rgba(255,255,255,.04);color:#fff;font:inherit;text-align:start;cursor:pointer}
+  .plus-plan[aria-checked="true"]{border:2px solid #f5c65b;padding:9px 11px;background:rgba(245,198,91,.07)}
+  .plus-plan .pp-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .plus-plan .pp-h b{font-size:.95rem}
+  .plus-plan .pp-h i{font-style:normal;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:#f5c65b;color:#1b1608}
+  .plus-plan strong{font-size:clamp(1.15rem,5.4vw,1.45rem);line-height:1.2}
+  .plus-plan small{font-size:.78rem;color:#c3c9de}
+  .plus-go{display:block;width:100%;min-height:52px;margin-top:10px;padding:10px 16px;border:0;border-radius:16px;background:linear-gradient(90deg,#7fdcec,#b9b4f4 55%,#d4a8f0);color:#10142a;font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer}
+  .plus-go:disabled{opacity:.6}
+  .plus-fine{margin:8px 0 0;font-size:.76rem;line-height:1.35;text-align:center;color:#c3c9de}
+  .plus-err{margin:6px 0 0;font-size:.82rem;text-align:center;color:#ffb3b3}
+  .plus-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin:6px 0 0;font-size:.78rem}
+  .plus-links a,.plus-links button{color:#dfe3f3;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:6px 0;font:inherit;cursor:pointer}
+  .plus-stay{display:block;width:100%;min-height:46px;margin-top:6px;border:1px solid rgba(170,170,255,.45);border-radius:16px;background:transparent;color:#fff;font:inherit;font-size:.98rem;font-weight:600;cursor:pointer}
+  .plus-card:focus{outline:none}
+  .plus-dialog button:focus-visible,.plus-dialog a:focus-visible{outline:3px solid #7fdcec;outline-offset:2px}
+  @media(max-height:700px){.plus-wave{height:24px}.plus-card h2{margin-bottom:6px}.plus-feats li{padding:4px 0}.plus-ico{width:36px;height:36px}.plus-go{min-height:48px}.plus-stay{min-height:42px}}
   /* AURALIS_UPDATE_PROMPT_CSS : meme carte que le guide, centree. Le bouton
      principal est un lien (ouvre le store), d'ou le rappel des regles bouton. */
   .upd-dialog .guide-card{top:50%;transform:translate(-50%,-50%)}
@@ -2236,6 +2318,10 @@ setTimeout(function(){ var h=document.getElementById("vHome"); if(h)h.setAttribu
         <p class="setabout" id="subState">—</p>
         <button id="subToYear" class="guide-replay subyear" type="button" hidden></button>
         <p class="setabout" id="subNote" hidden></p>
+        <button id="subToPlus" class="guide-replay subyear" type="button" hidden></button>
+        <p class="setabout" id="subPlusNote" hidden></p>
+        <button id="subToBase" class="guide-replay" type="button" hidden></button>
+        <p class="setabout" id="subBaseNote" hidden></p>
         <button id="subManage" class="guide-replay" type="button"></button>
         <p class="setabout" id="subMsg" role="status" hidden></p>
       </div>
@@ -2274,6 +2360,7 @@ setTimeout(function(){ var h=document.getElementById("vHome"); if(h)h.setAttribu
       <p class="pwreq" id="pwReq">—</p>
       <button class="play pwcta" id="pwSubscribe" type="button">—</button>
       <button class="linkbtn" id="pwRestore" type="button">—</button>
+      <button class="linkbtn pwcodelink" id="pwPlusLink" type="button" hidden>—</button>
       <button class="linkbtn pwcodelink" id="pwCodeLink" type="button" hidden>—</button>
       <div class="pwcode" id="pwCodeBox" hidden>
         <input id="pwCodeInput" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40">
@@ -2382,6 +2469,14 @@ setTimeout(function(){ var h=document.getElementById("vHome"); if(h)h.setAttribu
           <button data-d="-100">−100</button><button data-d="-10">−10</button><button data-d="-1">−1</button><button data-d="-0.1">−0.1</button><button data-d="-0.01">−0.01</button>
           <button data-d="0.01">+0.01</button><button data-d="0.1">+0.1</button><button data-d="1">+1</button><button data-d="10">+10</button><button data-d="100">+100</button>
         </div>
+        <!-- AURALIS_MANUAL_PULSE_V1 -->
+        <div class="mpulse" id="mPulse">
+          <div class="mpulsehead"><div class="mpulsecopy"><b id="mPulseT">—</b><span id="mPulseD">—</span></div><div class="ambswitchwrap"><button type="button" class="ambswitch" id="mPulseSw" role="switch" aria-checked="false" aria-labelledby="mPulseT"><span></span></button><small id="mPulseState">—</small></div></div>
+          <div class="mpulsebody" id="mPulseBody" hidden>
+            <div class="mpulserow"><span class="label" id="mBpmLabel">—</span><span class="mpulsebpm"><button type="button" id="mBpmDown">−1</button><output id="mBpmVal" aria-live="polite">60</output><button type="button" id="mBpmUp">+1</button></span></div>
+            <input type="range" id="mBpm" min="30" max="180" step="1" value="60">
+          </div>
+        </div>
         <button class="manualbtn" id="mFavBtn" type="button"></button>
       </div>
       <p class="label pplaytimerlabel" id="timerLabel"></p>
@@ -2390,6 +2485,7 @@ setTimeout(function(){ var h=document.getElementById("vHome"); if(h)h.setAttribu
         <button class="pplayside" id="pRestart" type="button" aria-label="Recommencer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 8.1V3.9L2.8 7.3l3.4 3.4V8.1A7.5 7.5 0 1 1 4.5 13"/></svg></button>
         <button class="play" id="play"></button>
         <button class="pplayside" id="pTimerQuick" type="button" aria-label="Minuteur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6M12 5v2m6.2.2 1.4-1.4M12 7a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm0 3v4l2.6 1.6"/></svg></button>
+        <span class="pplaylbl pplaylbl1" id="pRestartLbl" aria-hidden="true"></span><span class="pplaylbl pplaylbl3" id="pTimerQuickLbl" aria-hidden="true"></span>
       </div>
       <div class="chakmusic" id="chakMusicPlay" role="group"><p></p><div class="segbtns"></div></div>
       <div class="ctl pplayvolume"><div class="row"><span class="label" id="volLabel"></span><input type="range" id="vol" min="0" max="100" step="1" value="50"><span class="v"><span id="volLbl">50</span> %</span></div></div>
@@ -2424,7 +2520,7 @@ setTimeout(function(){ var h=document.getElementById("vHome"); if(h)h.setAttribu
       <ul class="steps" id="sSteps"></ul>
       <p class="lowhz" id="sLowHz" role="note" hidden></p>
       <p class="chakra-status" id="sChakraStatus" role="status" aria-live="polite"></p>
-      <div class="actions"><button class="play" id="sPlay"></button></div>
+      <div class="actions"><button class="play" id="sPlay"></button><button class="seqstop" id="sStop" type="button" hidden></button></div>
       <div class="chakmusic" id="chakMusicSeq" role="group"><p></p><div class="segbtns"></div></div>
       <p class="disc" id="discSeq"></p>
     </div>
@@ -2574,6 +2670,13 @@ setTimeout(function(){ var h=document.getElementById("vHome"); if(h)h.setAttribu
       <button type="button" class="ambabout" id="ambAbout" aria-haspopup="dialog" aria-controls="ambInfoDlg">—</button>
     </div>
   </section>
+  <!-- AURALIS_SEQ_PAUSE_V1 : protocole qui continue pendant qu on explore l app -->
+  <div class="seqmini" id="seqMini" hidden>
+    <button class="seqminiopen" id="seqMiniOpen" type="button"><span class="seqminieq" aria-hidden="true"><i></i><i></i><i></i></span><span class="seqminitxt"><small id="seqMiniKicker"></small><b id="seqMiniName"></b><span id="seqMiniInfo"></span></span></button>
+    <button class="seqminibtn" id="seqMiniToggle" type="button"></button>
+    <button class="seqminibtn seqminiclose" id="seqMiniStop" type="button">✕</button>
+    <i class="seqminiprog" aria-hidden="true"><i id="seqMiniBar"></i></i>
+  </div>
   <dialog id="ambInfoDlg" aria-labelledby="ambInfoTitle"><h3 id="ambInfoTitle"></h3><p id="ambInfo1"></p><p id="ambInfo2"></p><p id="ambInfo3"></p><p id="ambInfo4"></p><button type="button" id="ambInfoClose"></button></dialog>
   <dialog id="binTimerDialog" aria-labelledby="binDurationLabel" aria-describedby="binTimerHint">
     <h3 id="binDurationLabel"></h3>
@@ -2807,6 +2910,27 @@ setTimeout(function(){ var h=document.getElementById("vHome"); if(h)h.setAttribu
   </div>
 </dialog>
 <!-- AURALIS_ONBOARDING_HTML_END -->
+<!-- AURALIS_PLUS_PAGE_V1 -->
+<dialog id="plusDialog" class="plus-dialog" aria-labelledby="plusTitle">
+  <div class="plus-card" tabindex="-1">
+    <button id="plusClose" class="plus-x" type="button">×</button>
+    <svg class="plus-wave" viewBox="0 0 160 36" aria-hidden="true"><defs><linearGradient id="plusWaveG" x1="0" x2="1"><stop offset="0" stop-color="#7fdcec"/><stop offset="1" stop-color="#c9a8f0"/></linearGradient></defs><path d="M2 14 C30 14 40 4 62 6 S88 32 104 30 S132 14 158 16" fill="none" stroke="url(#plusWaveG)" stroke-width="3" stroke-linecap="round"/><path d="M2 16 C32 16 42 9 62 11 S90 28 104 26 S134 17 158 18" fill="none" stroke="url(#plusWaveG)" stroke-width="1.2" stroke-linecap="round" opacity=".55"/></svg>
+    <h2 id="plusTitle"></h2>
+    <ul class="plus-feats" id="plusFeats"></ul>
+    <div class="plus-low">
+      <div class="plus-plans" id="plusPlans" role="radiogroup">
+        <button class="plus-plan" id="plusPlanYear" data-plan="year" type="button" role="radio" aria-checked="true"><span class="pp-h"><b></b><i></i></span><strong></strong><small></small></button>
+        <button class="plus-plan" id="plusPlanMonth" data-plan="month" type="button" role="radio" aria-checked="false"><span class="pp-h"><b></b></span><strong></strong><small></small></button>
+      </div>
+      <button id="plusGo" class="plus-go" type="button"></button>
+      <p id="plusFine" class="plus-fine"></p>
+      <p id="plusUp" class="plus-fine" hidden></p>
+      <p id="plusErr" class="plus-err" role="status" hidden></p>
+      <p class="plus-links"><a id="plusTerms" href="https://aura-lis.ca/conditions" target="_blank" rel="noopener"></a><a id="plusPrivacy" href="https://aura-lis.ca/confidentialite" target="_blank" rel="noopener"></a><button id="plusRestore" type="button"></button></p>
+      <button id="plusStay" class="plus-stay" type="button"></button>
+    </div>
+  </div>
+</dialog>
 <!-- AURALIS_UPDATE_PROMPT_HTML -->
 <dialog id="updDialog" class="guide-dialog upd-dialog" aria-labelledby="updTitle" aria-describedby="updCopy">
   <div class="guide-card">
@@ -2937,6 +3061,14 @@ guide_sequence_play_copy:{"fr": "Démarrez le parcours avec ce bouton. Pendant l
  hz_label:{fr:"Fréquence (Hz)",en:"Frequency (Hz)",es:"Frecuencia (Hz)"},
  volume:{fr:"Volume",en:"Volume",es:"Volumen"},
  timer_label:{fr:"Minuteur",en:"Timer",es:"Temporizador"},
+/* AURALIS_MANUAL_PULSE_V1 */
+ mpulse_label:{fr:"Pulsation",en:"Pulse",es:"Pulsación"},
+ mpulse_desc:{fr:"Le son bat au rythme choisi.",en:"The sound beats at the chosen tempo.",es:"El sonido late al ritmo elegido."},
+ mpulse_on:{fr:"Activée",en:"On",es:"Activada"},
+ mpulse_off:{fr:"Désactivée",en:"Off",es:"Desactivada"},
+ mpulse_tempo:{fr:"Rythme",en:"Tempo",es:"Ritmo"},
+/* AURALIS_RESTART_LABEL_V1 */
+ timer_restart:{fr:"Recommencer",en:"Restart",es:"Reiniciar"},
  remaining:{fr:"restant",en:"left",es:"restante"},
  done:{fr:"Terminé",en:"Done",es:"Terminado"},
  play:{fr:"▶  Écouter",en:"▶  Play",es:"▶  Escuchar"},
@@ -2965,6 +3097,11 @@ chak_dur:{fr:"Durée par chakra",en:"Time per chakra",es:"Duración por chakra"}
  steps:{fr:"étapes",en:"steps",es:"etapas"},
  seq_done:{fr:"Terminé ✓",en:"Done ✓",es:"Terminado ✓"},
  seq_start:{fr:"▶  Démarrer",en:"▶  Start",es:"▶  Iniciar"},
+/* AURALIS_SEQ_PAUSE_V1 : pause des protocoles et barre « protocole en cours ». */
+ seq_resume:{fr:"▶  Reprendre",en:"▶  Resume",es:"▶  Reanudar"},
+ seq_mini_now:{fr:"Protocole en cours",en:"Protocol playing",es:"Protocolo en curso"},
+ seq_mini_paused:{fr:"Protocole en pause",en:"Protocol paused",es:"Protocolo en pausa"},
+ seq_mini_open:{fr:"Revenir au protocole",en:"Back to the protocol",es:"Volver al protocolo"},
  disc_seq:{fr:"Bien-être et relaxation — pas un usage médical. Écoute au casque ou sur enceintes.",en:"Wellness and relaxation — not medical use. Listen with headphones or speakers.",es:"Bienestar y relajación — no es un uso médico. Escucha con auriculares o altavoces."},
  tab_freq:{fr:"Fréquences",en:"Frequencies",es:"Frecuencias"},
  tab_proto:{fr:"Protocoles",en:"Protocols",es:"Protocolos"},
@@ -3305,7 +3442,7 @@ pw_loading:{fr:"Un instant…",en:"One moment…",es:"Un momento…"},
 pw_restore:{fr:"Restaurer mes achats",en:"Restore purchases",es:"Restaurar compras"},
 pw_restore_empty:{fr:"Aucun abonnement actif trouvé pour ce compte.",en:"No active subscription found for this account.",es:"No se encontró ninguna suscripción activa para esta cuenta."},
 pw_error:{fr:"Une erreur est survenue. Réessayez plus tard.",en:"Something went wrong. Please try again later.",es:"Ocurrió un error. Vuelve a intentarlo más tarde."},
-pw_legal:{fr:"Abonnement mensuel ou annuel à renouvellement automatique. Annulez à tout moment dans les réglages de votre compte, au moins 24 h avant le renouvellement.",en:"Monthly or yearly auto-renewing subscription. Cancel anytime in your account settings, at least 24 hours before renewal.",es:"Suscripción mensual o anual con renovación automática. Cancela cuando quieras en los ajustes de tu cuenta, al menos 24 horas antes de la renovación."},
+pw_legal:{fr:"Abonnement mensuel ou annuel à renouvellement automatique. Annulez à tout moment dans les réglages de votre compte, au moins 24 h avant le renouvellement.",en:"Monthly or yearly auto-renewing subscription. Cancel anytime in your account settings, at least 24 hours before renewal.",es:"Suscripción mensual o anual con renovación automática. Cancela cuando quieras en los ajustes de tu cuenta, al menos 24 horas antes de la renovación."},
 pw_privacy_link:{fr:"Politique de confidentialité",en:"Privacy Policy",es:"Política de privacidad"},
 pw_required:{fr:"Un abonnement est requis pour utiliser Auralis.",en:"A subscription is required to use Auralis.",es:"Se requiere una suscripción para usar Auralis."},
 pw_close:{fr:"Fermer et quitter l'app",en:"Close and exit the app",es:"Cerrar y salir de la app"},
@@ -3341,7 +3478,51 @@ pw_web_net:{fr:"Connexion impossible. Vérifiez votre accès Internet et réessa
 web_head:{fr:"Abonnement web",en:"Web subscription",es:"Suscripción web"},
 web_state:{fr:"Connecté avec {e}",en:"Signed in as {e}",es:"Conectado como {e}"},
 web_state_off:{fr:"{e} : aucun abonnement actif",en:"{e}: no active subscription",es:"{e}: ninguna suscripción activa"},
-web_logout:{fr:"Se déconnecter de cet appareil",en:"Sign out on this device",es:"Cerrar sesión en este dispositivo"}
+web_logout:{fr:"Se déconnecter de cet appareil",en:"Sign out on this device",es:"Cerrar sesión en este dispositivo"},
+/* AURALIS_PLUS_PAGE_V1 : page Auralis Plus (annonce, badges PLUS, Reglages, mur). */
+plus_title:{fr:"Découvre Auralis Plus",en:"Discover Auralis Plus",es:"Descubre Auralis Plus"},
+plus_f_oct_t:{fr:"Explorateur d’octaves",en:"Octave explorer",es:"Explorador de octavas"},
+plus_f_oct_d:{fr:"Monte ou descends chaque fréquence jusqu’à 3 octaves.",en:"Move each frequency up or down by up to 3 octaves.",es:"Sube o baja cada frecuencia hasta 3 octavas."},
+plus_f_atl_t:{fr:"Atelier de séance",en:"Session workshop",es:"Taller de sesiones"},
+plus_f_atl_d:{fr:"Crée des séances binaurales qui évoluent dans le temps, et garde-les.",en:"Create binaural sessions that change over time, and save them.",es:"Crea sesiones binaurales que evolucionan con el tiempo y guárdalas."},
+plus_f_fav_t:{fr:"50 favoris de 15 fréquences",en:"50 favorites of 15 frequencies",es:"50 favoritos de 15 frecuencias"},
+plus_f_fav_d:{fr:"Enregistre jusqu’à 50 favoris de 15 fréquences chacun.",en:"Save up to 50 favorites with 15 frequencies each.",es:"Guarda hasta 50 favoritos de 15 frecuencias cada uno."},
+plus_f_week_t:{fr:"Une nouvelle musique chaque semaine",en:"A new track every week",es:"Una música nueva cada semana"},
+plus_f_week_d:{fr:"Écoute-la en primeur, 30 jours avant tout le monde.",en:"Hear it first, 30 days before everyone else.",es:"Escúchala en primicia, 30 días antes que nadie."},
+plus_f_off_t:{fr:"Écoute hors ligne",en:"Offline listening",es:"Escucha sin conexión"},
+plus_f_off_d:{fr:"Télécharge tes musiques et écoute-les sans réseau.",en:"Download your music and listen without a connection.",es:"Descarga tus músicas y escúchalas sin conexión."},
+plus_f_studio_t:{fr:"Studio musical",en:"Music studio",es:"Estudio musical"},
+plus_f_studio_d:{fr:"Joue au clavier accordé sur tes fréquences.",en:"Play a keyboard tuned to your frequencies.",es:"Toca un teclado afinado en tus frecuencias."},
+plus_year:{fr:"Annuel",en:"Annual",es:"Anual"},
+plus_month:{fr:"Mensuel",en:"Monthly",es:"Mensual"},
+plus_badge:{fr:"2 mois offerts",en:"2 months free",es:"2 meses gratis"},
+plus_per_year:{fr:"par an",en:"per year",es:"al año"},
+plus_per_month:{fr:"par mois",en:"per month",es:"al mes"},
+plus_eq:{fr:"{p}/mois",en:"{p}/month",es:"{p}/mes"},
+plus_cta_trial:{fr:"Essayer 7 jours gratuitement",en:"Try 7 days free",es:"Probar 7 días gratis"},
+plus_cta:{fr:"S’abonner à Plus",en:"Subscribe to Plus",es:"Suscribirse a Plus"},
+plus_cta_up:{fr:"Passer à Plus",en:"Switch to Plus",es:"Cambiar a Plus"},
+plus_fine_trial_y:{fr:"7 jours gratuits, puis {p} par an. Renouvellement automatique. Pour éviter la facturation, annule au moins 24 h avant la fin de l’essai.",en:"7 days free, then {p} per year. Renews automatically. To avoid being charged, cancel at least 24 hours before the trial ends.",es:"7 días gratis y luego {p} al año. Renovación automática. Para evitar el cobro, cancela al menos 24 h antes del final de la prueba."},
+plus_fine_trial_m:{fr:"7 jours gratuits, puis {p} par mois. Renouvellement automatique. Pour éviter la facturation, annule au moins 24 h avant la fin de l’essai.",en:"7 days free, then {p} per month. Renews automatically. To avoid being charged, cancel at least 24 hours before the trial ends.",es:"7 días gratis y luego {p} al mes. Renovación automática. Para evitar el cobro, cancela al menos 24 h antes del final de la prueba."},
+plus_fine_y:{fr:"{p} par an. Renouvellement automatique, annulable en tout temps.",en:"{p} per year. Renews automatically, cancel anytime.",es:"{p} al año. Renovación automática, cancelable en cualquier momento."},
+plus_fine_m:{fr:"{p} par mois. Renouvellement automatique, annulable en tout temps.",en:"{p} per month. Renews automatically, cancel anytime.",es:"{p} al mes. Renovación automática, cancelable en cualquier momento."},
+plus_up_note:{fr:"Plus remplace ton abonnement actuel ; la différence est ajustée automatiquement. Annulable en tout temps.",en:"Plus replaces your current subscription; the difference is adjusted automatically. Cancel anytime.",es:"Plus reemplaza tu suscripción actual; la diferencia se ajusta automáticamente. Cancelable en cualquier momento."},
+plus_stay:{fr:"Rester avec Auralis de base",en:"Stay with basic Auralis",es:"Quedarme con Auralis básico"},
+plus_back:{fr:"Retour",en:"Back",es:"Volver"},
+plus_terms:{fr:"Conditions",en:"Terms",es:"Condiciones"},
+plus_privacy:{fr:"Confidentialité",en:"Privacy",es:"Privacidad"},
+plus_unavail:{fr:"Auralis Plus n’est pas disponible pour le moment. Réessaie plus tard.",en:"Auralis Plus is not available right now. Please try again later.",es:"Auralis Plus no está disponible en este momento. Inténtalo más tarde."},
+plus_restore_none:{fr:"Aucun abonnement Plus trouvé sur ce compte.",en:"No Plus subscription found on this account.",es:"No se encontró ninguna suscripción Plus en esta cuenta."},
+pw_plus_link:{fr:"Découvrir Auralis Plus",en:"Discover Auralis Plus",es:"Descubrir Auralis Plus"},
+/* AURALIS_PLUS_BILLING_V1 : achat Plus et retour a Auralis de base (Reglages). */
+sub_plus_active:{fr:"Abonnement actif : Auralis Plus.",en:"Active subscription: Auralis Plus.",es:"Suscripción activa: Auralis Plus."},
+sub_to_plus:{fr:"Passer à Auralis Plus",en:"Switch to Auralis Plus",es:"Cambiar a Auralis Plus"},
+sub_plus_trial:{fr:"7 jours gratuits, puis {p} par mois. Vous pouvez revenir à Auralis de base en un geste.",en:"7 days free, then {p} per month. You can return to basic Auralis in one tap.",es:"7 días gratis y luego {p} al mes. Puede volver a Auralis básico con un solo toque."},
+sub_plus_price:{fr:"{p} par mois. Vous pouvez revenir à Auralis de base en un geste.",en:"{p} per month. You can return to basic Auralis in one tap.",es:"{p} al mes. Puede volver a Auralis básico con un solo toque."},
+sub_plus_done:{fr:"Bienvenue dans Auralis Plus !",en:"Welcome to Auralis Plus!",es:"¡Bienvenido a Auralis Plus!"},
+sub_to_base:{fr:"Revenir à Auralis de base",en:"Return to basic Auralis",es:"Volver a Auralis básico"},
+sub_base_note:{fr:"Vous gardez Auralis Plus jusqu’à la fin de la période en cours (ou de l’essai), puis l’abonnement de base reprend à {p}, sans autre démarche.",en:"You keep Auralis Plus until the end of the current period (or trial), then the basic subscription resumes at {p}, with nothing else to do.",es:"Conserva Auralis Plus hasta el final del período actual (o de la prueba); después, la suscripción básica continúa a {p}, sin más trámites."},
+sub_base_done:{fr:"C’est noté : Auralis de base reprendra à la fin de la période en cours. D’ici là, Auralis Plus reste ouvert.",en:"Done: basic Auralis will resume at the end of the current period. Until then, Auralis Plus stays open.",es:"Listo: Auralis básico se reanudará al final del período actual. Hasta entonces, Auralis Plus sigue disponible."}
 /* AURALIS_PAYWALL_T_END */
 };
 
@@ -3838,6 +4019,27 @@ var SILENCE_URI="data:audio/wav;base64,UklGRqQMAABXQVZFZm10IBAAAAABAAEAQB8AAIA+A
     freq_hero_title:"Trova la tua risonanza",freq_hero_sub:"Esplora un universo di frequenze.",freq_explore:"Esplora",freq_count:"{n} frequenze",freq_footer:"Un momento per ascoltare.",freq_ready:"Pronto per l’ascolto",freq_playing:"Riproduzione in corso",freq_manual:"Manuale",freq_chain:"Collega",freq_fav:"Preferiti",freq_details:"Dettagli della frequenza",freq_gmol:"g/mol",freq_origin:"Frequenza d'origine",freq_before_oct:"Prima della trasposizione",freq_heard:"Frequenza ascoltata",freq_oct_down:"{n} ottave più in basso"
   };
   var XTRA={de:DE,it:IT,lo:LO,hi:HI,zh:ZH,zht:ZHT};
+  /* AURALIS_SEQ_PAUSE_V1 : traductions (aussi dans les JSON sources). */
+  Object.assign(XTRA.de,{"seq_resume":"▶  Fortsetzen","seq_mini_now":"Programm läuft","seq_mini_paused":"Programm pausiert","seq_mini_open":"Zurück zum Programm"});
+  Object.assign(XTRA.it,{"seq_resume":"▶  Riprendi","seq_mini_now":"Protocollo in corso","seq_mini_paused":"Protocollo in pausa","seq_mini_open":"Torna al protocollo"});
+  Object.assign(XTRA.zh,{"seq_resume":"▶  继续","seq_mini_now":"方案播放中","seq_mini_paused":"方案已暂停","seq_mini_open":"返回方案"});
+  Object.assign(XTRA.zht,{"seq_resume":"▶  繼續","seq_mini_now":"方案播放中","seq_mini_paused":"方案已暫停","seq_mini_open":"返回方案"});
+  Object.assign(XTRA.lo,{"seq_resume":"▶  ຟັງຕໍ່","seq_mini_now":"ກຳລັງຫຼິ້ນໂປຣໂຕຄໍ","seq_mini_paused":"ໂປຣໂຕຄໍຢຸດຊົ່ວຄາວ","seq_mini_open":"ກັບໄປທີ່ໂປຣໂຕຄໍ"});
+  Object.assign(XTRA.hi,{"seq_resume":"▶  फिर शुरू करें","seq_mini_now":"प्रोटोकॉल चल रहा है","seq_mini_paused":"प्रोटोकॉल रुका हुआ है","seq_mini_open":"प्रोटोकॉल पर लौटें"});
+  /* AURALIS_RESTART_LABEL_V1 : traductions (aussi dans les JSON sources). */
+  Object.assign(XTRA.de,{"timer_restart":"Neu starten"});
+  Object.assign(XTRA.it,{"timer_restart":"Ricomincia"});
+  Object.assign(XTRA.zh,{"timer_restart":"重新开始"});
+  Object.assign(XTRA.zht,{"timer_restart":"重新開始"});
+  Object.assign(XTRA.lo,{"timer_restart":"ເລີ່ມໃໝ່"});
+  Object.assign(XTRA.hi,{"timer_restart":"फिर से शुरू"});
+  /* AURALIS_MANUAL_PULSE_V1 : traductions (aussi dans les JSON sources). */
+  Object.assign(XTRA.de,{"mpulse_label":"Pulsieren","mpulse_desc":"Der Ton pulsiert im gewählten Tempo.","mpulse_on":"An","mpulse_off":"Aus","mpulse_tempo":"Tempo"});
+  Object.assign(XTRA.it,{"mpulse_label":"Pulsazione","mpulse_desc":"Il suono pulsa al ritmo scelto.","mpulse_on":"Attiva","mpulse_off":"Disattiva","mpulse_tempo":"Ritmo"});
+  Object.assign(XTRA.zh,{"mpulse_label":"脉动","mpulse_desc":"声音按所选节奏跳动。","mpulse_on":"开","mpulse_off":"关","mpulse_tempo":"节奏"});
+  Object.assign(XTRA.zht,{"mpulse_label":"脈動","mpulse_desc":"聲音按所選節奏跳動。","mpulse_on":"開","mpulse_off":"關","mpulse_tempo":"節奏"});
+  Object.assign(XTRA.lo,{"mpulse_label":"ຈັງຫວະເຕັ້ນ","mpulse_desc":"ສຽງເຕັ້ນຕາມຈັງຫວະທີ່ເລືອກ.","mpulse_on":"ເປີດ","mpulse_off":"ປິດ","mpulse_tempo":"ຈັງຫວະ"});
+  Object.assign(XTRA.hi,{"mpulse_label":"स्पंदन","mpulse_desc":"ध्वनि चुनी गई लय पर धड़कती है।","mpulse_on":"चालू","mpulse_off":"बंद","mpulse_tempo":"लय"});
   /* AURALIS_UPDATE_PROMPT_XTRA */
 Object.assign(XTRA.de,{"upd_kicker": "UPDATE", "upd_title": "Eine neue Version von Auralis ist verfügbar", "upd_copy": "Jetzt installieren, um die Neuheiten und die neuesten Verbesserungen zu nutzen.", "upd_go": "Aktualisieren", "upd_later": "Später", "upd_req_kicker": "UPDATE ERFORDERLICH", "upd_req_title": "Diese Version von Auralis wird nicht mehr unterstützt", "upd_req_copy": "Neue Version installieren, um die App weiter zu nutzen."});
 Object.assign(XTRA.it,{"upd_kicker": "AGGIORNAMENTO", "upd_title": "È disponibile una nuova versione di Auralis", "upd_copy": "Installala per scoprire le novità e gli ultimi miglioramenti.", "upd_go": "Aggiorna", "upd_later": "Più tardi", "upd_req_kicker": "AGGIORNAMENTO RICHIESTO", "upd_req_title": "Questa versione di Auralis non è più supportata", "upd_req_copy": "Installa la nuova versione per continuare a usare l'app."});
@@ -3860,6 +4062,20 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     if(code==="es")Object.keys(ui).forEach(function(key){if(T[key])T[key].es=ui[key];});
     else Object.assign(XTRA[code],ui);
   });
+  /* AURALIS_PLUS_PAGE_V1 : traductions (aussi dans les JSON sources). */
+  Object.assign(XTRA.de,{"plus_title":"Entdecke Auralis Plus","plus_f_oct_t":"Oktaven-Explorer","plus_f_oct_d":"Verschiebe jede Frequenz um bis zu 3 Oktaven nach oben oder unten.","plus_f_atl_t":"Sitzungswerkstatt","plus_f_atl_d":"Erstelle binaurale Sitzungen, die sich mit der Zeit verändern, und speichere sie.","plus_f_fav_t":"50 Favoriten mit 15 Frequenzen","plus_f_fav_d":"Speichere bis zu 50 Favoriten mit je 15 Frequenzen.","plus_f_week_t":"Jede Woche ein neues Musikstück","plus_f_week_d":"Höre es zuerst, 30 Tage vor allen anderen.","plus_f_off_t":"Offline hören","plus_f_off_d":"Lade deine Musik herunter und höre sie ohne Netz.","plus_f_studio_t":"Musikstudio","plus_f_studio_d":"Spiele auf einer Tastatur, die auf deine Frequenzen gestimmt ist.","plus_year":"Jährlich","plus_month":"Monatlich","plus_badge":"2 Monate gratis","plus_per_year":"pro Jahr","plus_per_month":"pro Monat","plus_eq":"{p}/Monat","plus_cta_trial":"7 Tage kostenlos testen","plus_cta":"Plus abonnieren","plus_cta_up":"Zu Plus wechseln","plus_fine_trial_y":"7 Tage kostenlos, danach {p} pro Jahr. Automatische Verlängerung. Um eine Abbuchung zu vermeiden, kündige mindestens 24 Std. vor Ende der Testphase.","plus_fine_trial_m":"7 Tage kostenlos, danach {p} pro Monat. Automatische Verlängerung. Um eine Abbuchung zu vermeiden, kündige mindestens 24 Std. vor Ende der Testphase.","plus_fine_y":"{p} pro Jahr. Automatische Verlängerung, jederzeit kündbar.","plus_fine_m":"{p} pro Monat. Automatische Verlängerung, jederzeit kündbar.","plus_up_note":"Plus ersetzt dein aktuelles Abo; die Differenz wird automatisch verrechnet. Jederzeit kündbar.","plus_stay":"Bei Auralis Basis bleiben","plus_back":"Zurück","plus_terms":"Bedingungen","plus_privacy":"Datenschutz","plus_unavail":"Auralis Plus ist gerade nicht verfügbar. Versuche es später erneut.","plus_restore_none":"Kein Plus-Abo in diesem Konto gefunden.","pw_plus_link":"Auralis Plus entdecken"});
+  Object.assign(XTRA.it,{"plus_title":"Scopri Auralis Plus","plus_f_oct_t":"Esploratore di ottave","plus_f_oct_d":"Alza o abbassa ogni frequenza fino a 3 ottave.","plus_f_atl_t":"Laboratorio di sessione","plus_f_atl_d":"Crea sessioni binaurali che evolvono nel tempo e salvale.","plus_f_fav_t":"50 preferiti da 15 frequenze","plus_f_fav_d":"Salva fino a 50 preferiti da 15 frequenze ciascuno.","plus_f_week_t":"Una nuova musica ogni settimana","plus_f_week_d":"Ascoltala in anteprima, 30 giorni prima di tutti.","plus_f_off_t":"Ascolto offline","plus_f_off_d":"Scarica le tue musiche e ascoltale senza rete.","plus_f_studio_t":"Studio musicale","plus_f_studio_d":"Suona una tastiera accordata sulle tue frequenze.","plus_year":"Annuale","plus_month":"Mensile","plus_badge":"2 mesi gratis","plus_per_year":"all’anno","plus_per_month":"al mese","plus_eq":"{p}/mese","plus_cta_trial":"Prova 7 giorni gratis","plus_cta":"Abbonati a Plus","plus_cta_up":"Passa a Plus","plus_fine_trial_y":"7 giorni gratis, poi {p} all’anno. Rinnovo automatico. Per evitare l’addebito, annulla almeno 24 ore prima della fine della prova.","plus_fine_trial_m":"7 giorni gratis, poi {p} al mese. Rinnovo automatico. Per evitare l’addebito, annulla almeno 24 ore prima della fine della prova.","plus_fine_y":"{p} all’anno. Rinnovo automatico, annullabile in qualsiasi momento.","plus_fine_m":"{p} al mese. Rinnovo automatico, annullabile in qualsiasi momento.","plus_up_note":"Plus sostituisce il tuo abbonamento attuale; la differenza viene regolata automaticamente. Annullabile in qualsiasi momento.","plus_stay":"Resta con Auralis base","plus_back":"Indietro","plus_terms":"Condizioni","plus_privacy":"Privacy","plus_unavail":"Auralis Plus non è disponibile al momento. Riprova più tardi.","plus_restore_none":"Nessun abbonamento Plus trovato su questo account.","pw_plus_link":"Scopri Auralis Plus"});
+  Object.assign(XTRA.zh,{"plus_title":"探索 Auralis Plus","plus_f_oct_t":"八度探索","plus_f_oct_d":"每个频率可升高或降低最多 3 个八度。","plus_f_atl_t":"疗程工坊","plus_f_atl_d":"创建随时间变化的双耳节拍疗程并保存。","plus_f_fav_t":"50 个收藏，每个 15 个频率","plus_f_fav_d":"最多保存 50 个收藏，每个含 15 个频率。","plus_f_week_t":"每周一首新音乐","plus_f_week_d":"抢先收听，比其他人早 30 天。","plus_f_off_t":"离线收听","plus_f_off_d":"下载音乐，无网络也能收听。","plus_f_studio_t":"音乐工作室","plus_f_studio_d":"弹奏按你的频率调音的键盘。","plus_year":"年度","plus_month":"月度","plus_badge":"送 2 个月","plus_per_year":"每年","plus_per_month":"每月","plus_eq":"{p}/月","plus_cta_trial":"免费试用 7 天","plus_cta":"订阅 Plus","plus_cta_up":"升级到 Plus","plus_fine_trial_y":"免费 7 天，之后每年 {p}。自动续订。如不想被扣费，请在试用结束前至少 24 小时取消。","plus_fine_trial_m":"免费 7 天，之后每月 {p}。自动续订。如不想被扣费，请在试用结束前至少 24 小时取消。","plus_fine_y":"每年 {p}。自动续订，可随时取消。","plus_fine_m":"每月 {p}。自动续订，可随时取消。","plus_up_note":"Plus 将取代你当前的订阅，差额会自动调整。可随时取消。","plus_stay":"继续使用 Auralis 基础版","plus_back":"返回","plus_terms":"条款","plus_privacy":"隐私","plus_unavail":"Auralis Plus 暂时无法使用，请稍后再试。","plus_restore_none":"此账户中未找到 Plus 订阅。","pw_plus_link":"了解 Auralis Plus"});
+  Object.assign(XTRA.zht,{"plus_title":"探索 Auralis Plus","plus_f_oct_t":"八度探索","plus_f_oct_d":"每個頻率可升高或降低最多 3 個八度。","plus_f_atl_t":"療程工坊","plus_f_atl_d":"建立隨時間變化的雙耳節拍療程並儲存。","plus_f_fav_t":"50 個收藏，每個 15 個頻率","plus_f_fav_d":"最多儲存 50 個收藏，每個含 15 個頻率。","plus_f_week_t":"每週一首新音樂","plus_f_week_d":"搶先收聽，比其他人早 30 天。","plus_f_off_t":"離線收聽","plus_f_off_d":"下載音樂，無網路也能收聽。","plus_f_studio_t":"音樂工作室","plus_f_studio_d":"彈奏按你的頻率調音的鍵盤。","plus_year":"年度","plus_month":"月度","plus_badge":"送 2 個月","plus_per_year":"每年","plus_per_month":"每月","plus_eq":"{p}/月","plus_cta_trial":"免費試用 7 天","plus_cta":"訂閱 Plus","plus_cta_up":"升級到 Plus","plus_fine_trial_y":"免費 7 天，之後每年 {p}。自動續訂。如不想被扣款，請在試用結束前至少 24 小時取消。","plus_fine_trial_m":"免費 7 天，之後每月 {p}。自動續訂。如不想被扣款，請在試用結束前至少 24 小時取消。","plus_fine_y":"每年 {p}。自動續訂，可隨時取消。","plus_fine_m":"每月 {p}。自動續訂，可隨時取消。","plus_up_note":"Plus 將取代你目前的訂閱，差額會自動調整。可隨時取消。","plus_stay":"繼續使用 Auralis 基本版","plus_back":"返回","plus_terms":"條款","plus_privacy":"隱私","plus_unavail":"Auralis Plus 暫時無法使用，請稍後再試。","plus_restore_none":"此帳戶中未找到 Plus 訂閱。","pw_plus_link":"了解 Auralis Plus"});
+  Object.assign(XTRA.lo,{"plus_title":"ຄົ້ນພົບ Auralis Plus","plus_f_oct_t":"ຕົວສຳຫຼວດອອກແທັບ","plus_f_oct_d":"ເລື່ອນແຕ່ລະຄວາມຖີ່ຂຶ້ນ ຫຼື ລົງໄດ້ເຖິງ 3 ອອກແທັບ.","plus_f_atl_t":"ຫ້ອງສ້າງເຊດຊັນ","plus_f_atl_d":"ສ້າງເຊດຊັນສຽງສອງຫູທີ່ປ່ຽນໄປຕາມເວລາ ແລະ ບັນທຶກໄວ້.","plus_f_fav_t":"50 ລາຍການໂປດ, ລາຍການລະ 15 ຄວາມຖີ່","plus_f_fav_d":"ບັນທຶກໄດ້ເຖິງ 50 ລາຍການໂປດ, ລາຍການລະ 15 ຄວາມຖີ່.","plus_f_week_t":"ເພງໃໝ່ທຸກອາທິດ","plus_f_week_d":"ຟັງກ່ອນໃຜ, 30 ມື້ກ່ອນຄົນອື່ນ.","plus_f_off_t":"ຟັງແບບອອບລາຍ","plus_f_off_d":"ດາວໂຫຼດເພງ ແລະ ຟັງໄດ້ໂດຍບໍ່ຕ້ອງມີເຄືອຂ່າຍ.","plus_f_studio_t":"ສະຕູດິໂອດົນຕີ","plus_f_studio_d":"ຫຼິ້ນຄີບອດທີ່ປັບຕາມຄວາມຖີ່ຂອງທ່ານ.","plus_year":"ລາຍປີ","plus_month":"ລາຍເດືອນ","plus_badge":"ຟຣີ 2 ເດືອນ","plus_per_year":"ຕໍ່ປີ","plus_per_month":"ຕໍ່ເດືອນ","plus_eq":"{p}/ເດືອນ","plus_cta_trial":"ທົດລອງຟຣີ 7 ມື້","plus_cta":"ສະໝັກ Plus","plus_cta_up":"ປ່ຽນໄປໃຊ້ Plus","plus_fine_trial_y":"ຟຣີ 7 ມື້, ຫຼັງຈາກນັ້ນ {p} ຕໍ່ປີ. ຕໍ່ອາຍຸອັດຕະໂນມັດ. ເພື່ອບໍ່ໃຫ້ຖືກເກັບເງິນ, ໃຫ້ຍົກເລີກຢ່າງໜ້ອຍ 24 ຊົ່ວໂມງກ່ອນໝົດໄລຍະທົດລອງ.","plus_fine_trial_m":"ຟຣີ 7 ມື້, ຫຼັງຈາກນັ້ນ {p} ຕໍ່ເດືອນ. ຕໍ່ອາຍຸອັດຕະໂນມັດ. ເພື່ອບໍ່ໃຫ້ຖືກເກັບເງິນ, ໃຫ້ຍົກເລີກຢ່າງໜ້ອຍ 24 ຊົ່ວໂມງກ່ອນໝົດໄລຍະທົດລອງ.","plus_fine_y":"{p} ຕໍ່ປີ. ຕໍ່ອາຍຸອັດຕະໂນມັດ, ຍົກເລີກໄດ້ທຸກເວລາ.","plus_fine_m":"{p} ຕໍ່ເດືອນ. ຕໍ່ອາຍຸອັດຕະໂນມັດ, ຍົກເລີກໄດ້ທຸກເວລາ.","plus_up_note":"Plus ຈະແທນການສະໝັກປັດຈຸບັນຂອງທ່ານ; ສ່ວນຕ່າງຈະຖືກປັບອັດຕະໂນມັດ. ຍົກເລີກໄດ້ທຸກເວລາ.","plus_stay":"ໃຊ້ Auralis ພື້ນຖານຕໍ່","plus_back":"ກັບຄືນ","plus_terms":"ເງື່ອນໄຂ","plus_privacy":"ຄວາມເປັນສ່ວນຕົວ","plus_unavail":"ຕອນນີ້ Auralis Plus ຍັງບໍ່ພ້ອມໃຊ້. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.","plus_restore_none":"ບໍ່ພົບການສະໝັກ Plus ໃນບັນຊີນີ້.","pw_plus_link":"ຄົ້ນພົບ Auralis Plus"});
+  Object.assign(XTRA.hi,{"plus_title":"Auralis Plus जानें","plus_f_oct_t":"ऑक्टेव एक्सप्लोरर","plus_f_oct_d":"हर आवृत्ति को 3 ऑक्टेव तक ऊपर या नीचे ले जाएँ।","plus_f_atl_t":"सत्र कार्यशाला","plus_f_atl_d":"समय के साथ बदलने वाले बाइनॉरल सत्र बनाएँ और सहेजें।","plus_f_fav_t":"15 आवृत्तियों वाले 50 पसंदीदा","plus_f_fav_d":"15-15 आवृत्तियों वाले 50 पसंदीदा तक सहेजें।","plus_f_week_t":"हर हफ़्ते नया संगीत","plus_f_week_d":"सबसे पहले सुनें, बाकी सबसे 30 दिन पहले।","plus_f_off_t":"ऑफ़लाइन सुनना","plus_f_off_d":"अपना संगीत डाउनलोड करें और बिना नेटवर्क सुनें।","plus_f_studio_t":"संगीत स्टूडियो","plus_f_studio_d":"अपनी आवृत्तियों पर ट्यून किया कीबोर्ड बजाएँ।","plus_year":"वार्षिक","plus_month":"मासिक","plus_badge":"2 महीने मुफ़्त","plus_per_year":"प्रति वर्ष","plus_per_month":"प्रति माह","plus_eq":"{p}/माह","plus_cta_trial":"7 दिन मुफ़्त आज़माएँ","plus_cta":"Plus की सदस्यता लें","plus_cta_up":"Plus पर जाएँ","plus_fine_trial_y":"7 दिन मुफ़्त, फिर {p} प्रति वर्ष। अपने आप नवीनीकरण। शुल्क से बचने के लिए ट्रायल खत्म होने से कम से कम 24 घंटे पहले रद्द करें।","plus_fine_trial_m":"7 दिन मुफ़्त, फिर {p} प्रति माह। अपने आप नवीनीकरण। शुल्क से बचने के लिए ट्रायल खत्म होने से कम से कम 24 घंटे पहले रद्द करें।","plus_fine_y":"{p} प्रति वर्ष। अपने आप नवीनीकरण, कभी भी रद्द करें।","plus_fine_m":"{p} प्रति माह। अपने आप नवीनीकरण, कभी भी रद्द करें।","plus_up_note":"Plus आपकी मौजूदा सदस्यता की जगह लेगा; अंतर अपने आप समायोजित होगा। कभी भी रद्द करें।","plus_stay":"Auralis बेसिक के साथ रहें","plus_back":"वापस","plus_terms":"शर्तें","plus_privacy":"गोपनीयता","plus_unavail":"Auralis Plus अभी उपलब्ध नहीं है। बाद में फिर कोशिश करें।","plus_restore_none":"इस खाते में कोई Plus सदस्यता नहीं मिली।","pw_plus_link":"Auralis Plus जानें"});
+  /* AURALIS_PLUS_BILLING_V1 : traductions (aussi dans les JSON sources). */
+  Object.assign(XTRA.de,{"sub_plus_active":"Aktives Abo: Auralis Plus.","sub_to_plus":"Zu Auralis Plus wechseln","sub_plus_trial":"7 Tage kostenlos, danach {p} pro Monat. Mit einem Tippen zurück zu Auralis Basis.","sub_plus_price":"{p} pro Monat. Mit einem Tippen zurück zu Auralis Basis.","sub_plus_done":"Willkommen bei Auralis Plus!","sub_to_base":"Zurück zu Auralis Basis","sub_base_note":"Sie behalten Auralis Plus bis zum Ende des laufenden Zeitraums (oder der Testphase), danach läuft das Basis-Abo zu {p} weiter, ohne weiteren Schritt.","sub_base_done":"Erledigt: Auralis Basis startet am Ende des laufenden Zeitraums. Bis dahin bleibt Auralis Plus offen."});
+  Object.assign(XTRA.it,{"sub_plus_active":"Abbonamento attivo: Auralis Plus.","sub_to_plus":"Passa ad Auralis Plus","sub_plus_trial":"7 giorni gratis, poi {p} al mese. Puoi tornare ad Auralis base con un solo tocco.","sub_plus_price":"{p} al mese. Puoi tornare ad Auralis base con un solo tocco.","sub_plus_done":"Benvenuto in Auralis Plus!","sub_to_base":"Torna ad Auralis base","sub_base_note":"Mantieni Auralis Plus fino alla fine del periodo in corso (o della prova), poi l’abbonamento base riprende a {p}, senza altri passaggi.","sub_base_done":"Fatto: Auralis base riprenderà alla fine del periodo in corso. Fino ad allora, Auralis Plus resta attivo."});
+  Object.assign(XTRA.zh,{"sub_plus_active":"当前订阅：Auralis Plus。","sub_to_plus":"升级到 Auralis Plus","sub_plus_trial":"免费 7 天，之后每月 {p}。轻点一下即可回到 Auralis 基础版。","sub_plus_price":"每月 {p}。轻点一下即可回到 Auralis 基础版。","sub_plus_done":"欢迎使用 Auralis Plus！","sub_to_base":"回到 Auralis 基础版","sub_base_note":"您可继续使用 Auralis Plus 至当前周期（或试用期）结束，之后基础订阅以 {p} 自动继续，无需其他操作。","sub_base_done":"已完成：Auralis 基础版将在当前周期结束时恢复。在此之前，Auralis Plus 仍可使用。"});
+  Object.assign(XTRA.zht,{"sub_plus_active":"目前訂閱：Auralis Plus。","sub_to_plus":"升級到 Auralis Plus","sub_plus_trial":"免費 7 天，之後每月 {p}。輕點一下即可回到 Auralis 基本版。","sub_plus_price":"每月 {p}。輕點一下即可回到 Auralis 基本版。","sub_plus_done":"歡迎使用 Auralis Plus！","sub_to_base":"回到 Auralis 基本版","sub_base_note":"您可繼續使用 Auralis Plus 至目前週期（或試用期）結束，之後基本訂閱以 {p} 自動繼續，無需其他操作。","sub_base_done":"已完成：Auralis 基本版將在目前週期結束時恢復。在此之前，Auralis Plus 仍可使用。"});
+  Object.assign(XTRA.lo,{"sub_plus_active":"ການສະໝັກທີ່ໃຊ້ຢູ່: Auralis Plus.","sub_to_plus":"ປ່ຽນໄປໃຊ້ Auralis Plus","sub_plus_trial":"ຟຣີ 7 ມື້, ຫຼັງຈາກນັ້ນ {p} ຕໍ່ເດືອນ. ທ່ານສາມາດກັບໄປໃຊ້ Auralis ພື້ນຖານໄດ້ດ້ວຍການແຕະດຽວ.","sub_plus_price":"{p} ຕໍ່ເດືອນ. ທ່ານສາມາດກັບໄປໃຊ້ Auralis ພື້ນຖານໄດ້ດ້ວຍການແຕະດຽວ.","sub_plus_done":"ຍິນດີຕ້ອນຮັບສູ່ Auralis Plus!","sub_to_base":"ກັບໄປໃຊ້ Auralis ພື້ນຖານ","sub_base_note":"ທ່ານຍັງໃຊ້ Auralis Plus ໄດ້ຈົນຮອດທ້າຍໄລຍະປັດຈຸບັນ (ຫຼື ໄລຍະທົດລອງ), ຈາກນັ້ນການສະໝັກພື້ນຖານຈະສືບຕໍ່ໃນລາຄາ {p} ໂດຍບໍ່ຕ້ອງເຮັດຫຍັງອີກ.","sub_base_done":"ສຳເລັດ: Auralis ພື້ນຖານຈະກັບມາໃນທ້າຍໄລຍະປັດຈຸບັນ. ຈົນຮອດຕອນນັ້ນ, Auralis Plus ຍັງເປີດໃຊ້ໄດ້."});
+  Object.assign(XTRA.hi,{"sub_plus_active":"सक्रिय सदस्यता: Auralis Plus।","sub_to_plus":"Auralis Plus पर जाएँ","sub_plus_trial":"7 दिन मुफ़्त, फिर {p} प्रति माह। एक टैप में Auralis बेसिक पर लौट सकते हैं।","sub_plus_price":"{p} प्रति माह। एक टैप में Auralis बेसिक पर लौट सकते हैं।","sub_plus_done":"Auralis Plus में आपका स्वागत है!","sub_to_base":"Auralis बेसिक पर लौटें","sub_base_note":"मौजूदा अवधि (या ट्रायल) के अंत तक Auralis Plus आपके पास रहेगा, फिर बेसिक सदस्यता {p} पर अपने आप जारी रहेगी।","sub_base_done":"हो गया: मौजूदा अवधि के अंत में Auralis बेसिक फिर से शुरू होगा। तब तक Auralis Plus खुला रहेगा।"});
   /* AURALIS_WEB_SUB_V1 : traductions (aussi dans les JSON sources). */
   Object.assign(XTRA.de,{"pw_web_link": "Ich habe ein Auralis-Webabonnement", "pw_web_intro": "Geben Sie die E-Mail-Adresse Ihres Webabonnements ein: Sie erhalten einen 6-stelligen Anmeldecode.", "pw_web_email_ph": "Ihre E-Mail-Adresse", "pw_web_send": "Code erhalten", "pw_web_sent": "Code gesendet. Prüfen Sie Ihren Posteingang (und den Spam-Ordner).", "pw_web_code_ph": "6-stelliger Code", "pw_web_ok": "Anmelden", "pw_web_bad_email": "Ungültige E-Mail-Adresse.", "pw_web_wait": "Bitte warten Sie eine Minute, bevor Sie einen neuen Code anfordern.", "pw_web_bad_code": "Falscher Code.", "pw_web_expired": "Dieser Code ist abgelaufen. Fordern Sie einen neuen an.", "pw_web_tries": "Zu viele Versuche. Fordern Sie einen neuen Code an.", "pw_web_noaccess": "Mit dieser E-Mail-Adresse ist kein aktives Abonnement verknüpft.", "pw_web_net": "Keine Verbindung möglich. Prüfen Sie Ihren Internetzugang und versuchen Sie es erneut.", "web_head": "Webabonnement", "web_state": "Angemeldet als {e}", "web_state_off": "{e}: kein aktives Abonnement", "web_logout": "Auf diesem Gerät abmelden"});
   Object.assign(XTRA.it,{"pw_web_link": "Ho un abbonamento web Auralis", "pw_web_intro": "Inserisci l'e-mail del tuo abbonamento web: riceverai un codice di accesso a 6 cifre.", "pw_web_email_ph": "La tua e-mail", "pw_web_send": "Ricevi il codice", "pw_web_sent": "Codice inviato. Controlla la posta in arrivo (e lo spam).", "pw_web_code_ph": "Codice a 6 cifre", "pw_web_ok": "Accedi", "pw_web_bad_email": "E-mail non valida.", "pw_web_wait": "Attendi un minuto prima di richiedere un nuovo codice.", "pw_web_bad_code": "Codice errato.", "pw_web_expired": "Questo codice è scaduto. Richiedine uno nuovo.", "pw_web_tries": "Troppi tentativi. Richiedi un nuovo codice.", "pw_web_noaccess": "Nessun abbonamento attivo è associato a questa e-mail.", "pw_web_net": "Connessione impossibile. Controlla l'accesso a Internet e riprova.", "web_head": "Abbonamento web", "web_state": "Connesso come {e}", "web_state_off": "{e}: nessun abbonamento attivo", "web_logout": "Esci su questo dispositivo"});
@@ -4290,6 +4506,9 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
       purchase:function(plan){ var r=call("purchase",{plan:plan||"month"}); return r||Promise.reject(new Error("indisponible")); },
       restore:function(){ var r=call("restore"); return r||Promise.reject(new Error("indisponible")); },
       changePlan:function(plan){ var r=call("changePlan",{plan:plan||"year"}); return r||Promise.reject(new Error("indisponible")); },
+      /* AURALIS_PLUS_BILLING_V1 */
+      purchasePlus:function(plan){ var r=call("purchasePlus",{plan:plan||"month"}); return r||Promise.reject(new Error("indisponible")); },
+      toBase:function(plan){ var r=call("toBase",{plan:plan||"month"}); return r||Promise.reject(new Error("indisponible")); },
       manage:function(){ var r=call("manage"); return r||Promise.resolve(); },
       onChange:function(cb){ var p=plug(); if(p&&p.addListener)p.addListener("entitlementChanged",cb); } };
   })();
@@ -4299,10 +4518,20 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
      Les musiques se telechargent dans LIBRARY_NO_CLOUD/offline/ (iOS : pas de
      sauvegarde iCloud ; Android : filesDir, exclu des sauvegardes) et offSrc()
      substitue le fichier local a l URL R2 dans les 3 lecteurs. */
+  /* AURALIS_PLUS_BILLING_V1 (2026-11-30) : PRO.has() est vrai pour un abonne
+     Auralis Plus (Play Billing / StoreKit, champ plus du statut natif, retenu
+     dans auralis_plus_v1 pour le demarrage et le hors ligne) ou par l apercu
+     de test (7 touches). */
   var PRO=(function(){
-    var KEY="auralis_pro_preview";
-    function get(){ try{ return localStorage.getItem(KEY)==="1"; }catch(e){ return false; } }
+    var KEY="auralis_pro_preview", PK="auralis_plus_v1";
+    function get(){ try{ return localStorage.getItem(KEY)==="1"||localStorage.getItem(PK)==="1"; }catch(e){ return false; } }
     return { has:get,
+      /* Statut natif recu : seul un booleen plus fait foi (un achat annule ou
+         un rejet ne dit rien sur Plus). Rend true si l etat a change. */
+      sync:function(st){ if(!st||typeof st.plus!=="boolean")return false;
+        var was=false; try{ was=localStorage.getItem(PK)==="1";
+          if(st.plus)localStorage.setItem(PK,"1"); else{ localStorage.removeItem(PK); localStorage.removeItem("auralis_plus_tobase"); } }catch(e){}
+        return was!==st.plus; },
       toggle:function(){ var v=!get(); try{ if(v)localStorage.setItem(KEY,"1"); else localStorage.removeItem(KEY); }catch(e){} return v; } };
   })();
   var OFF=(function(){
@@ -4420,6 +4649,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     $("pwReq").textContent=t("pw_required"); $("pwClose").setAttribute("aria-label",t("pw_close")); $("pwClose").hidden=!isAndroidNative();
     if(isAndroidNative()) $("pwTermsLink").href="https://play.google.com/about/play-terms/";
     $("pwPrivacyLink").textContent=t("pw_privacy_link"); $("pwTermsLink").textContent=t("pw_terms_link");
+    $("pwPlusLink").textContent=t("pw_plus_link"); $("pwPlusLink").hidden=!PLUS_LIVE;
     $("pwCodeLink").textContent=t("pw_code_link"); $("pwCodeLink").hidden=!isAndroidNative()||!$("pwCodeBox").hidden;
     $("pwCodeInput").placeholder=t("pw_code_ph"); $("pwCodeInput").setAttribute("aria-label",t("pw_code_ph")); $("pwCodeOk").textContent=t("pw_code_ok");
     pwWebText();
@@ -4568,7 +4798,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
       if(st&&st.entitled){ _pwShown=false; show("home"); } else pwErr(t("pw_restore_empty"));
     }).catch(function(){ $("pwRestore").disabled=false; pwErr(t("pw_error")); });
   });
-  NativeStore.onChange(function(st){
+  NativeStore.onChange(function(st){ entOk(st);
     if(st&&st.entitled&&_pwShown){ _pwShown=false; show("home"); }
     else if(st&&!st.entitled&&!_pwShown&&!pwCodeGranted()&&!WEBSUB.granted()&&!offlineGrace()){ openPaywall(st); }
   });
@@ -4578,7 +4808,8 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   /* AURALIS_OFFLINE_V1 : Google Play ne repond pas toujours sans reseau. Un
      abonnement confirme dans les 30 derniers jours ouvre l app hors connexion. */
   var ENT_KEY="auralis_ent_ok";
-  function entOk(st){ if(st&&st.entitled){ try{ localStorage.setItem(ENT_KEY,String(Date.now())); }catch(e){} } return st; }
+  function entOk(st){ if(st&&st.entitled){ try{ localStorage.setItem(ENT_KEY,String(Date.now())); }catch(e){} }
+    if(PRO.sync(st)&&typeof plusChanged==="function")plusChanged(); return st; }
   function offlineGrace(){ if(navigator.onLine!==false)return false;
     try{ var t0=+localStorage.getItem(ENT_KEY)||0; return Date.now()-t0<30*864e5; }catch(e){ return false; } }
   /* AURALIS_SUB_SETTINGS_V1 : section Abonnement des Reglages (abonne actif seulement). */
@@ -4586,13 +4817,27 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   function subRender(keepMsg){ webRender(); var sec=$("subSec"); if(!sec)return;
     if(!NativeStore.on()){ sec.hidden=true; return; }
     NativeStore.status().then(function(st){
+      entOk(st);
       if(!st||!st.entitled){ sec.hidden=true; return; }
       if(st.plan){ try{ localStorage.setItem("auralis_plan",st.plan); }catch(e){} }
-      var plan=subPlan(st), can=plan!=="year"&&!!st.priceYear;
+      var plus=st.plus===true, py=plus?st.plusPriceYear:st.priceYear;
+      var asked=false; try{ asked=plus&&!!localStorage.getItem("auralis_plus_tobase"); }catch(e){}
+      var plan=subPlan(st), can=plan!=="year"&&!!py&&!asked;
       sec.hidden=false; $("subHead").textContent=t("sub_head");
-      $("subState").textContent=t(plan==="year"?"sub_active_year":plan==="month"?"sub_active_month":"sub_active");
+      $("subState").textContent=plus?t("sub_plus_active"):t(plan==="year"?"sub_active_year":plan==="month"?"sub_active_month":"sub_active");
       $("subToYear").hidden=!can; $("subNote").hidden=!can;
-      if(can){ $("subToYear").textContent=t("sub_to_year")+" · "+t("pw_price_year").replace("{p}",st.priceYear); $("subNote").textContent=t("sub_note"); }
+      if(can){ $("subToYear").textContent=t("sub_to_year")+" · "+t("pw_price_year").replace("{p}",py); $("subNote").textContent=t("sub_note"); }
+      /* AURALIS_PLUS_BILLING_V1 : passer a Plus (abonne de base), ou y renoncer
+         en un geste (abonne Plus) -- Plus reste ouvert jusqu a la fin de la
+         periode ou de l essai, puis l abonnement de base reprend tout seul. */
+      var toPlus=!plus&&!!st.plusPrice;
+      $("subToPlus").hidden=!toPlus; $("subPlusNote").hidden=!toPlus;
+      if(toPlus){ $("subToPlus").textContent=t("sub_to_plus");
+        $("subPlusNote").textContent=t(st.plusTrial?"sub_plus_trial":"sub_plus_price").replace("{p}",st.plusPrice); }
+      var base=plan==="year"?st.priceYear:st.price;
+      $("subToBase").hidden=!plus||asked||!base; $("subBaseNote").hidden=!plus||!base&&!asked;
+      if(plus){ $("subToBase").textContent=t("sub_to_base");
+        $("subBaseNote").textContent=asked?t("sub_base_done"):t("sub_base_note").replace("{p}",t(plan==="year"?"pw_price_year":"pw_price_after").replace("{p}",base||"")); }
       $("subManage").textContent=t("sub_manage");
       if(!keepMsg)$("subMsg").hidden=true;
     }).catch(function(){ sec.hidden=true; }); }
@@ -4602,6 +4847,98 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
         m.textContent=t("sub_done"); m.hidden=false; subRender(true); } })
     .catch(function(){ b.disabled=false; m.textContent=t("pw_error"); m.hidden=false; }); });
   $("subManage").addEventListener("click",function(){ NativeStore.manage(); });
+  /* AURALIS_PLUS_BILLING_V1 */
+  function plusChanged(){ if(!$("subSec").hidden)subRender(true); }
+  /* AURALIS_PLUS_PAGE_V1 (2026-11-30) -- Page Auralis Plus (maquette Codex v2,
+     variante A). Une seule page pour : l annonce (une fois), les badges PLUS
+     grises, les Reglages et le mur d abonnement. Prix de la boutique, dans la
+     devise du client ; annuel choisi par defaut. Trois etats : essai gratuit
+     (nouveau client, ou abonne admissible a l offre de passage), sans essai,
+     et abonne actuel (« Passer a Plus », Plus remplace son abonnement). */
+  var PLUS_WEEKLY=false; /* musique de la semaine : true quand elle sera branchee (sinon Apple refuse une promesse absente) */
+  var PLUS_ICONS={"oct":"<path d=\"M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4\"/>","atl":"<path d=\"M2 12c2.5-6 5.5-6 8 0s5.5 6 8 0c1-2.4 2-3.4 4-3.6\"/>","fav":"<path d=\"M12 3.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z\"/>","week":"<path d=\"M9 18V5.5l11-2V16\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"17\" cy=\"16\" r=\"3\"/>","off":"<path d=\"M12 3v12M7 10l5 5 5-5M5 20h14\"/>","studio":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2.5\"/><path d=\"M8 5v14M12 5v14M16 5v14\"/><path d=\"M8 5v8M12 5v8M16 5v8\" stroke-width=\"3.2\"/>"};
+  var plusSt=null, plusPlan="year", plusFrom="", plusLoading=false;
+  function plusFeats(){ var ul=$("plusFeats"); ul.innerHTML="";
+    ["oct","atl","fav"].concat(PLUS_WEEKLY?["week"]:[],["off","studio"]).forEach(function(k){
+      var li=document.createElement("li"), ic=document.createElement("span"), tx=document.createElement("div"), b=document.createElement("b"), d=document.createElement("span");
+      ic.className="plus-ico"; ic.setAttribute("aria-hidden","true"); ic.innerHTML='<svg viewBox="0 0 24 24">'+PLUS_ICONS[k]+'</svg>';
+      b.textContent=t("plus_f_"+k+"_t"); d.textContent=t("plus_f_"+k+"_d"); tx.appendChild(b); tx.appendChild(d);
+      li.appendChild(ic); li.appendChild(tx); ul.appendChild(li); }); }
+  /* Equivalent mensuel de l annuel, dans le format du prix de la boutique
+     (« 49,99 $ » -> « 4,17 $ »). Format inconnu (milliers, sans decimales) : rien. */
+  function plusPerMonth(p){ var m=/(^|[^\d.,])(\d+)([.,])(\d{2})(?!\d)/.exec(p||""); if(!m)return "";
+    return p.replace(m[0],m[1]+(parseFloat(m[2]+"."+m[4])/12).toFixed(2).replace(".",m[3])); }
+  function plusTitle(){ var h=$("plusTitle"), s=t("plus_title"), i=s.lastIndexOf("Plus"); h.textContent="";
+    if(i<0){ h.textContent=s; return; } h.appendChild(document.createTextNode(s.slice(0,i)));
+    var sp=document.createElement("span"); sp.textContent="Plus"; h.appendChild(sp); h.appendChild(document.createTextNode(s.slice(i+4))); }
+  function plusErr(msg){ var e=$("plusErr"); if(msg){ e.textContent=msg; e.hidden=false; } else e.hidden=true; }
+  function plusPaint(){ var st=plusSt||{}, y=plusPlan==="year", ok=!!(st.plusPrice&&st.plusPriceYear);
+    var up=st.entitled===true&&st.plus!==true, trial=st.plusTrial===true;
+    plusTitle(); $("plusClose").setAttribute("aria-label",t("plus_back"));
+    var Y=$("plusPlanYear"), M=$("plusPlanMonth");
+    Y.querySelector("b").textContent=t("plus_year"); Y.querySelector("i").textContent=t("plus_badge");
+    M.querySelector("b").textContent=t("plus_month");
+    Y.querySelector("strong").textContent=st.plusPriceYear||"\u2014"; M.querySelector("strong").textContent=st.plusPrice||"\u2014";
+    var pm=plusPerMonth(st.plusPriceYear);
+    Y.querySelector("small").textContent=t("plus_per_year")+(pm?" \u00b7 "+t("plus_eq").replace("{p}",pm):"");
+    M.querySelector("small").textContent=t("plus_per_month");
+    Y.setAttribute("aria-checked",y?"true":"false"); M.setAttribute("aria-checked",y?"false":"true");
+    var go=$("plusGo"); go.disabled=plusLoading||!ok;
+    go.textContent=plusLoading?t("pw_loading"):up?t("plus_cta_up"):trial?t("plus_cta_trial"):t("plus_cta");
+    var p=y?st.plusPriceYear:st.plusPrice;
+    $("plusFine").hidden=!ok; if(ok)$("plusFine").textContent=t((trial?"plus_fine_trial_":"plus_fine_")+(y?"y":"m")).replace("{p}",p);
+    $("plusUp").hidden=!(ok&&up); $("plusUp").textContent=t("plus_up_note");
+    if(!plusLoading&&!ok)plusErr(t("plus_unavail"));
+    $("plusTerms").textContent=t("plus_terms"); $("plusPrivacy").textContent=t("plus_privacy"); $("plusRestore").textContent=t("pw_restore");
+    $("plusStay").textContent=t(plusFrom==="paywall"||!st.entitled&&plusFrom!=="intro"?"plus_back":"plus_stay"); }
+  function openPlusPage(from,st){ var d=$("plusDialog"); if(!d||d.open||!d.showModal||!NativeStore.on())return;
+    plusFrom=from||""; plusPlan="year"; plusSt=st||null; plusLoading=!st; plusErr(null); plusFeats(); plusPaint();
+    d.showModal(); d.querySelector(".plus-card").focus({preventScroll:true});
+    if(st)return;
+    NativeStore.status().then(function(r){ entOk(r); plusLoading=false; plusSt=r||{};
+      if(r&&r.plus){ d.close(); return; } plusPaint(); })
+    .catch(function(){ plusLoading=false; plusPaint(); }); }
+  function plusDone(st){ $("plusDialog").close(); try{ localStorage.setItem("auralis_plan",plusPlan); }catch(e){}
+    if(_pwShown&&st&&st.entitled){ _pwShown=false; show("home"); }
+    subRender(true); flashMsg(t("sub_plus_done")); }
+  $("plusPlanYear").addEventListener("click",function(){ plusPlan="year"; plusPaint(); });
+  $("plusPlanMonth").addEventListener("click",function(){ plusPlan="month"; plusPaint(); });
+  $("plusGo").addEventListener("click",function(){ plusErr(null); plusLoading=true; plusPaint();
+    NativeStore.purchasePlus(plusPlan).then(function(st){ plusLoading=false; entOk(st);
+      if(st&&st.plus){ plusDone(st); return; }
+      /* Annulation ou achat en attente : on reste simplement sur la page. */
+      plusPaint(); })
+    .catch(function(){ plusLoading=false; plusPaint(); plusErr(t("pw_error")); }); });
+  $("plusRestore").addEventListener("click",function(){ var b=this; plusErr(null); b.disabled=true;
+    NativeStore.restore().then(function(st){ b.disabled=false; entOk(st);
+      if(st&&st.plus){ plusDone(st); return; } plusSt=st||plusSt; plusPaint(); plusErr(t("plus_restore_none")); })
+    .catch(function(){ b.disabled=false; plusErr(t("pw_error")); }); });
+  $("plusClose").addEventListener("click",function(){ $("plusDialog").close(); });
+  $("plusStay").addEventListener("click",function(){ $("plusDialog").close(); });
+  $("pwPlusLink").addEventListener("click",function(){ openPlusPage("paywall"); });
+  /* Annonce : une seule fois, jamais au premier lancement (guide de bienvenue),
+     jamais pendant une ecoute ni par-dessus une autre fenetre, jamais pour un
+     abonne Plus. Si l app est occupee, on reessaie toutes les 20 s pendant
+     5 minutes, puis a l ouverture suivante. */
+  var PLUS_SEEN="auralis_plus_intro_v1";
+  function plusGuideDone(){ var r=null; try{ r=localStorage.getItem("auralis_guide_v1"); }catch(e){} if(!r)return false;
+    try{ var g=JSON.parse(r); return !!g&&(g.mode==="guided"||g.mode==="off"); }catch(e){ return false; } }
+  var plusFirstRun=!plusGuideDone();
+  function plusQuiet(){ return _gateDone&&!_pwShown&&shIdle()&&!document.querySelector("dialog[open]"); }
+  function plusAnnounce(n){ if(!PLUS_LIVE||plusFirstRun||PRO.has()||n>15)return;
+    try{ if(localStorage.getItem(PLUS_SEEN))return; }catch(e){ return; }
+    if(!plusQuiet()){ setTimeout(function(){ plusAnnounce(n+1); },20000); return; }
+    NativeStore.status().then(function(st){ entOk(st); if(!st||st.plus||!st.plusPrice||!st.plusPriceYear)return;
+      if(!plusQuiet()){ setTimeout(function(){ plusAnnounce(n+1); },20000); return; }
+      try{ localStorage.setItem(PLUS_SEEN,String(Date.now())); }catch(e){}
+      openPlusPage("intro",st); }).catch(function(){}); }
+  setTimeout(function(){ plusAnnounce(0); },5000);
+  $("subToPlus").addEventListener("click",function(){ $("subMsg").hidden=true; openPlusPage("settings"); });
+  $("subToBase").addEventListener("click",function(){ var b=this, m=$("subMsg"); b.disabled=true; m.hidden=true;
+    NativeStore.toBase(subPlan()==="year"?"year":"month").then(function(st){ b.disabled=false;
+      if(st&&!st.cancelled&&st.entitled!==false){ try{ localStorage.setItem("auralis_plus_tobase",String(Date.now())); }catch(e){}
+        m.hidden=true; subRender(true); } })
+    .catch(function(){ b.disabled=false; m.textContent=t("pw_error"); m.hidden=false; }); });
   function bootGate(){
     OFF.init();
     function open(){ _gateDone=true; show("home"); }
@@ -4754,7 +5091,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     if(v==="home"){ animHomeCards(); }
     else { var back=(NAV_LEVEL[v]||0)<(NAV_LEVEL[curView]||0);
       var el=$("v"+cap(v)); if(el){ el.classList.remove("nav-fwd","nav-back"); void el.offsetWidth; el.classList.add(back?"nav-back":"nav-fwd"); } }
-    curView=v; if(seqVisual)seqVisual.sync();
+    curView=v; if(seqVisual)seqVisual.sync(); if(typeof seqMini==="function")seqMini();
     /* Chaque ecran repart en haut. Le document est le conteneur de defilement
        commun a toutes les vues : sans cette remise a zero, un ecran hérite du
        defilement du precedent et s affiche en-tete hors champ. Le navigateur
@@ -4794,7 +5131,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   $("favBack").addEventListener("click",function(){ show("lib"); });
 
   // ---------- langue ----------
-  function applyLang(){ try{ octRender(); }catch(e){} try{ atlCardRender(); if(curView==="binAtelier")atlPaint(true); }catch(e){}
+  function applyLang(){ try{ octRender(); }catch(e){} try{ mpulseRender(); }catch(e){} try{ if(seq&&seq.p)setSeqBtn(seq.playing); }catch(e){} try{ atlCardRender(); if(curView==="binAtelier")atlPaint(true); }catch(e){}
     if(GUIDE)GUIDE.translate();
     document.documentElement.setAttribute("lang",languageTag());
     applyBrand();
@@ -4809,7 +5146,8 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     $("hzLabel").textContent=t("hz_label");
     $("volLabel").textContent=t("volume"); $("sVolLabel").textContent=t("volume"); if(typeof chakMusRender==="function")chakMusRender(); $("pVolLabel").textContent=t("volume"); $("gVolLabel").textContent=t("volume"); $("binVolLabel").textContent=t("bin_vol_freq"); $("binMVolLabel").textContent=t("bin_vol_music");
     $("timerLabel").textContent=t("timer_label"); $("pFooter").textContent=t("freq_footer");
-    $("pRestart").setAttribute("aria-label",t("bin_retry")); $("pTimerQuick").setAttribute("aria-label",t("timer_label"));
+    $("pRestart").setAttribute("aria-label",t("timer_restart")); $("pTimerQuick").setAttribute("aria-label",t("timer_label"));
+    $("pRestartLbl").textContent=t("timer_restart"); $("pTimerQuickLbl").textContent=t("timer_label");
     $("discSingle").textContent=t("disc_single"); $("discSeq").textContent=t("disc_seq"); $("discGeo").textContent=t("disc_geo"); $("discPulse").textContent=t("disc_pulse"); $("discBin").textContent=t("disc_bin");
     Array.prototype.forEach.call(fEl.children,function(b){ b.querySelector(".flabel").textContent=t("f_"+b.getAttribute("data-c")); });
     Array.prototype.forEach.call(gfEl.children,function(b){ b.textContent=t(b.getAttribute("data-l")); });
@@ -4944,7 +5282,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   function openPlayer(m, from){
     returnTo=from||"lib";
     state.cur=m;
-    var manual=!!m.manual; $("manualWrap").hidden=!manual; $("vPlay").classList.toggle("manualmode",manual);
+    var manual=!!m.manual; $("manualWrap").hidden=!manual; $("vPlay").classList.toggle("manualmode",manual); mpulseRender();
     $("pTitle").textContent=t(m.c==="Chakras"?"f_Chakras":"tab_freq"); $("pName").textContent=manual?t("manual_title"):tn(m.n); $("pcat").textContent=manual?t("manual_cat"):t("f_"+m.c);
     var _dd=(!manual&&MOLDESC[m.n])?MOLDESC[m.n]:null, _pd=$("pDesc"); _pd.textContent="";
     if(_dd){ var _pt=document.createElement("span"); _pt.className="pdtxt"; _pt.textContent=translatedDescription(m.n,_dd); _pd.appendChild(_pt);
@@ -5067,18 +5405,59 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     NativeTone.sequence({steps:tEnd?[{f:curHz(),d:tLeft()}]:[]}); }
   document.addEventListener("visibilitychange",function(){ if(!document.hidden&&state.playing&&tHandle){ tTick(); tSyncNative(); } });
 
-  var sMaster=null,sOscs=[];
+  var sMaster=null,sOscs=[],sTrem=null;
+  /* AURALIS_MANUAL_PULSE_V1 : la frequence manuelle peut battre a un rythme en
+     BPM, en vague douce 30 % -> 100 % (comme 432 Hz pulse). Une forme « nette »
+     (son allume/eteint) a ete essayee puis retiree le 2026-12-03 : desagreable.
+     Le natif (iOS + Android) recoit le meme tremolo que l ecran Pulsation. */
+  var mpulse={on:false,bpm:60};
+  try{ var _mp=JSON.parse(localStorage.getItem("auralis_mpulse_v1")||"{}")||{};
+    mpulse.on=!!_mp.on; if(+_mp.bpm>=30&&+_mp.bpm<=180)mpulse.bpm=Math.round(+_mp.bpm); }catch(e){}
+  function mpulseSave(){ try{ localStorage.setItem("auralis_mpulse_v1",JSON.stringify(mpulse)); }catch(e){} }
+  function mpulseActive(){ return !!(state.cur&&state.cur.manual&&mpulse.on); }
+  /* base + depth * sin : 0,30 -> 1. Eteint : 1 constant. */
+  function mpulseTrem(){ if(!mpulseActive())return {rate:0,base:1,depth:0,shape:0};
+    return {rate:mpulse.bpm/60,base:.65,depth:.35,shape:0}; }
+  function mpulseUnit(){ var u=unitText("unit_bpm","bpm"); return u==="bpm"?"BPM":u; }
+  function mpulseApply(){ if(!state.playing)return; var tr=mpulseTrem();
+    if(state.native){ NativeTone.update({trem:tr}); return; }
+    if(!sTrem||!ctx)return; var ti=ctx.currentTime;
+    sTrem.lfo.frequency.setTargetAtTime(Math.max(.01,tr.rate),ti,.03);
+    sTrem.dc.offset.setTargetAtTime(tr.base,ti,.03);
+    sTrem.depth.gain.setTargetAtTime(tr.depth,ti,.03); }
+  function mpulseRender(){ var sw=$("mPulseSw"); if(!sw)return;
+    $("mPulseT").textContent=t("mpulse_label"); $("mPulseD").textContent=t("mpulse_desc");
+    sw.setAttribute("aria-checked",mpulse.on?"true":"false"); $("mPulseState").textContent=t(mpulse.on?"mpulse_on":"mpulse_off");
+    $("mPulseBody").hidden=!mpulse.on;
+    $("mBpmLabel").textContent=t("mpulse_tempo");
+    $("mBpm").value=mpulse.bpm; $("mBpm").setAttribute("aria-label",t("mpulse_tempo")+" ("+mpulseUnit()+")");
+    $("mBpmVal").textContent=mpulse.bpm+" "+mpulseUnit();
+    $("mBpmDown").setAttribute("aria-label","−1 "+mpulseUnit()); $("mBpmUp").setAttribute("aria-label","+1 "+mpulseUnit());
+    var v=$("vPlay"); v.classList.toggle("mpulsing",mpulseActive());
+    v.style.setProperty("--mpulse-dur",(60/mpulse.bpm).toFixed(3)+"s"); }
+  function mpulseSet(ch){ for(var k in ch)mpulse[k]=ch[k]; mpulse.bpm=Math.max(30,Math.min(180,Math.round(mpulse.bpm))); mpulseSave(); mpulseRender(); mpulseApply(); }
+  $("mPulseSw").addEventListener("click",function(){ mpulseSet({on:!mpulse.on}); });
+  $("mBpm").addEventListener("input",function(){ mpulseSet({bpm:parseInt(this.value,10)}); });
+  $("mBpmDown").addEventListener("click",function(){ mpulseSet({bpm:mpulse.bpm-1}); });
+  $("mBpmUp").addEventListener("click",function(){ mpulseSet({bpm:mpulse.bpm+1}); });
   function startSingle(){ if(!state.cur)return; ensureCtx();
     ST.play("freq", state.cur.n);
-    NA.start(state.cur.manual?t("manual_title"):tn(state.cur.n), nativeText("notification_frequency",t("tab_freq"))+" · "+curHz().toFixed(state.cur.manual?4:2)+" Hz", {
+    NA.start(state.cur.manual?t("manual_title"):tn(state.cur.n), nativeText("notification_frequency",t("tab_freq"))+" · "+curHz().toFixed(state.cur.manual?4:2)+" Hz"+(mpulseActive()?" · "+mpulse.bpm+" "+mpulseUnit():""), {
       pause: function(){ stopSingle(false); }, stop: function(){ stopSingle(false); },
       play:  function(){ if(!state.playing) startSingle(); } });
-    var ti=ctx.currentTime,f=curHz();
-    state.native=NativeTone.start({voices:[{f:f,g:1,p:0}],master:state.vol,fadeMs:50},
+    var ti=ctx.currentTime,f=curHz(),tr=mpulseTrem();
+    state.native=NativeTone.start({voices:[{f:f,g:1,p:0}],master:state.vol,fadeMs:50,trem:tr},
       function(){ if(state.playing){ stopSingle(true); startSingle(); } });
     if(!state.native){
       sMaster=ctx.createGain(); sMaster.gain.setValueAtTime(0.0001,ti); sMaster.gain.linearRampToValueAtTime(state.vol,ti+0.05); sMaster.connect(outBus()); sOscs=[];
-      var o=ctx.createOscillator();o.type="sine";o.frequency.setValueAtTime(f,ti);o.connect(sMaster);o.start();sOscs.push(o);
+      var o=ctx.createOscillator();o.type="sine";o.frequency.setValueAtTime(f,ti);
+      /* Graphe de pulsation toujours en place (eteint = gain 1 constant) : on
+         peut l activer ou changer le rythme sans couper le son. */
+      var amp=ctx.createGain(), dc=ctx.createConstantSource(), lfo=ctx.createOscillator(), dep=ctx.createGain();
+      amp.gain.value=0; lfo.type="sine"; lfo.frequency.value=Math.max(.01,tr.rate); dc.offset.value=tr.base; dep.gain.value=tr.depth;
+      lfo.connect(dep); dep.connect(amp.gain); dc.connect(amp.gain);
+      o.connect(amp); amp.connect(sMaster); o.start(); lfo.start(); dc.start(); sOscs.push(o,lfo,dc);
+      sTrem={lfo:lfo,dc:dc,depth:dep};
     }
     state.playing=true; setBtn(true); armTimer(); chakMusStart(); }
   /* Meme forme que stopSeq/gStop/pulseStop/binStop : le demontage Web Audio
@@ -5088,15 +5467,18 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   function stopSingle(immediate){ chakMusStop(immediate); clearInterval(tHandle);tHandle=null; NativeTone.stop({fadeMs:immediate?20:60});
     if(ctx&&sMaster){ var ti=ctx.currentTime,m=sMaster,os=sOscs; try{m.gain.cancelScheduledValues(ti);m.gain.setValueAtTime(m.gain.value,ti);m.gain.linearRampToValueAtTime(0.0001,ti+(immediate?0.01:0.05));}catch(e){}
       setTimeout(function(){os.forEach(function(o){try{o.stop();o.disconnect();}catch(e){}});try{m.disconnect();}catch(e){}},immediate?30:90); }
-    sMaster=null;sOscs=[];state.playing=false;setBtn(false); naSweep(); ST.stop(); if(state.timerMin&&$("tclock").textContent.indexOf(t("done"))<0)$("tclock").textContent=""; }
+    sMaster=null;sOscs=[];sTrem=null;state.playing=false;setBtn(false); naSweep(); ST.stop(); if(state.timerMin&&$("tclock").textContent.indexOf(t("done"))<0)$("tclock").textContent=""; }
   /* AURALIS_OCTAVE_EXPLORER_V1 : explorateur d'octaves (Auralis Plus). La frequence de LIB
      (state.cur.f) n'est jamais modifiee ; ce qui joue est curHz(). */
-  var PLUS_LIVE=false; /* true au lancement d'Auralis Plus : rangee grisee + badge pour les non-abonnes */
+/* AURALIS_PLUS_PAGE_V1 (2026-11-30) : Auralis Plus est lance dans l app
+     installee (produits Play Billing / StoreKit). Sur le web (aura-lis.ca/app),
+     pas d achat possible : rien ne change. */
+  var PLUS_LIVE=NativeStore.on(); /* rangee grisee + badge pour les non-abonnes */
   var OCT_FLOOR=39, OCT_MAX=3;
   function curHz(){ var m=state.cur; if(!m)return 0; return m.manual?m.f:m.f*Math.pow(2,state.oct||0); }
   function octOk(k){ var m=state.cur; if(!m||m.manual||Math.abs(k)>OCT_MAX)return false;
     if(k<0&&m.c==="Chakras")return false; return m.f*Math.pow(2,k)>=OCT_FLOOR; }
-  function plusUpsell(){ /* page Auralis Plus : a brancher au lancement */ if(typeof openPlusPage==="function")openPlusPage(); }
+  function plusUpsell(){ if(typeof openPlusPage==="function")openPlusPage("badge"); }
   function octLabel(k){ if(!k)return t("oct_base"); var s=k>0?"+":"\u2212";
     return t(Math.abs(k)===1?"oct_shift1":"oct_shiftn").replace("{s}",s).replace("{n}",Math.abs(k)); }
   function octRender(){ var m=state.cur, row=$("pOct"); if(!row)return;
@@ -5298,27 +5680,59 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   $("chakBack").addEventListener("click",function(){ show("home"); });
   $("chakThemeBtn").addEventListener("click",toggleTheme);
   $("chakFull").addEventListener("click",function(){ openSeq({fr:"Chakras",s:chakSteps(CHAKRA_SECT),art:"protocol-chakras-v2.webp",stat:"chakras"},"chakras"); });
-  var seq={p:null,idx:0,protoIdx:null,remain:0,timer:null,master:null,osc:null,playing:false,total:0,elapsed:0,runStart:0,runOffset:0,native:false};
-  function openSeq(source, from){ stopSeq(true); returnTo=from||"protos";
-    seq.p=(typeof source==="number")?protoTimed(PROTOS[source]):source; seq.protoIdx=(typeof source==="number")?source:null;
+  var seq={p:null,idx:0,protoIdx:null,remain:0,timer:null,master:null,osc:null,playing:false,total:0,elapsed:0,runStart:0,runOffset:0,native:false,paused:false,pausePos:0};
+  /* AURALIS_SEQ_PAUSE_V1 : un protocole « actif » joue ou attend en pause ; il
+     survit a la navigation. Lancer n importe quel autre son l arrete (decision
+     de Jonathan, 2026-12-03) : le moteur de frequences natif est unique. */
+  var seqOwn=false;
+  function seqActive(){ return !!(seq&&seq.p&&(seq.playing||seq.paused)); }
+  function seqSame(p){ return seqActive()&&seq.p.s.length===p.s.length&&p.s.every(function(x,k){ return x.f===seq.p.s[k].f&&x.m===seq.p.s[k].m; }); }
+  function seqYield(){ if(seqOwn||!seqActive())return; seqOwn=true; try{ seqReset(false); }finally{ seqOwn=false; } }
+  function openSeq(source, from){
+    var np=(typeof source==="number")?protoTimed(PROTOS[source]):source;
+    /* Meme protocole deja en cours : on y revient sans le relancer. */
+    if(seqSame(np)){ returnTo=from||"protos"; show("seq"); return; }
+    stopSeq(true); returnTo=from||"protos";
+    seq.p=np; seq.protoIdx=(typeof source==="number")?source:null;
     seq.idx=0; seq.playing=false; seq.total=seq.p.s.reduce(function(a,x){return a+x.m*60;},0); seq.elapsed=0;
     $("vSeq").classList.toggle("chakra-player",returnTo==="chakras"); bgMusCtx(returnTo==="chakras");
     $("sTitle").textContent=pname(seq.p); setSeqArtwork();
     var st=$("sSteps"); st.innerHTML="";
     seq.p.s.forEach(function(x,k){ var li=document.createElement("li"); li.id="st"+k; li.innerHTML='<span class="si">'+(k+1)+'</span><span class="sn">'+htmlText(stepShort(x))+'</span><span class="sh">'+x.f.toFixed(x.manual?4:2)+' Hz</span><span class="sm">'+x.m+' '+htmlText(unitText("unit_minute_short","m"))+'</span>'; st.appendChild(li); });
-    var s0=seq.p.s[0]; $("sHz").textContent=s0.f.toFixed(s0.manual?4:2);lowHzNote("sLowHz",s0.f); $("sStep").textContent="1/"+seq.p.s.length+" · "+stepShort(s0); $("sClock").textContent=""; $("sBar").style.width="0%"; highlight(0); setSeqBtn(false); chakMusRender(); show("seq"); }
+    seqResetUI(); chakMusRender(); show("seq"); }
+  function seqResetUI(){ var s0=seq.p.s[0]; $("sHz").textContent=s0.f.toFixed(s0.manual?4:2);lowHzNote("sLowHz",s0.f); $("sStep").textContent="1/"+seq.p.s.length+" · "+stepShort(s0); $("sClock").textContent=""; $("sBar").style.width="0%"; highlight(0); setSeqBtn(false); }
   function highlight(active){ seq.p.s.forEach(function(x,k){ var li=$("st"+k); if(!li)return; li.classList.toggle("active",k===active); li.classList.toggle("done",k<active); }); }
-  $("sBack").addEventListener("click",function(){ stopSeq(false); show(returnTo); });
+  /* Le retour ne coupe plus le son : le protocole continue, la barre du bas le suit. */
+  $("sBack").addEventListener("click",function(){ show(returnTo); });
   $("sVol").addEventListener("input",function(){ state.vol=parseInt(this.value,10)/100; $("sVolLbl").textContent=this.value; $("vol").value=this.value; $("volLbl").textContent=this.value;
     if(!NativeTone.update({master:state.vol,glideMs:20}) && seq.master && ctx)seq.master.gain.setTargetAtTime(seq.playing?state.vol:0,ctx.currentTime,0.02); chakMusVol(); });
-  $("sPlay").addEventListener("click",function(){ if(seq.playing){ unlockAudio(); stopSeq(false); } else startWhenReady(startSeq); });
+  $("sPlay").addEventListener("click",function(){ if(seq.playing){ unlockAudio(); pauseSeq(); } else startWhenReady(startSeq); });
+  $("sStop").addEventListener("click",function(){ seqReset(false); });
+  $("seqMiniOpen").addEventListener("click",function(){ if(seqActive())show("seq"); });
+  $("seqMiniToggle").addEventListener("click",function(){ if(seq.playing){ unlockAudio(); pauseSeq(); } else if(seq.paused)startWhenReady(startSeq); });
+  $("seqMiniStop").addEventListener("click",function(){ seqReset(false); });
+  function seqPauseHtml(){ return '<span class="seqpauseico" aria-hidden="true"></span>'+htmlText(t("pause")); }
+  function seqMini(){ var m=$("seqMini"); if(!m)return;
+    var on=seqActive()&&curView!=="seq"&&curView!=="paywall";
+    m.hidden=!on; document.body.classList.toggle("seqmini-on",on); if(!on)return;
+    var n=seq.p.s.length,k=Math.min(seq.idx,n-1),st=seq.p.s[k],left=Math.max(0,seq.total-seq.elapsed),mm=Math.floor(left/60),ss=left%60;
+    m.classList.toggle("playing",seq.playing); m.classList.toggle("paused",!seq.playing);
+    $("seqMiniKicker").textContent=t(seq.playing?"seq_mini_now":"seq_mini_paused");
+    $("seqMiniName").textContent=pname(seq.p);
+    $("seqMiniInfo").textContent=(k+1)+"/"+n+" · "+st.f.toFixed(st.manual?4:2)+" Hz · "+mm+":"+(ss<10?"0":"")+ss;
+    $("seqMiniBar").style.width=Math.min(100,(seq.elapsed/seq.total)*100)+"%";
+    $("seqMiniOpen").setAttribute("aria-label",t("seq_mini_open")+" : "+pname(seq.p));
+    var b=$("seqMiniToggle");
+    if(seq.playing){ b.innerHTML='<span class="seqpauseico" aria-hidden="true"></span>'; b.setAttribute("aria-label",t("pause")); }
+    else { b.textContent="▶"; b.setAttribute("aria-label",t("seq_resume").replace(/^\s*▶\s*/,"")); }
+    $("seqMiniStop").setAttribute("aria-label",t("stop").replace(/^\s*■\s*/,"")); }
   function syncChakraPresentation(){
     var chakra=$("vSeq").classList.contains("chakra-player");
     $("vSeq").classList.toggle("chakra-playing",chakra&&seq.playing);
     if(!chakra||!seq.p)return;
     $("sChakraFrequency").textContent=t("hz_label");
     $("sChakraStatus").textContent=seq.playing?t("freq_playing"):"";
-    if(seq.playing)$("sPlay").innerHTML='<span class="chakra-stop-icon" aria-hidden="true"></span>'+htmlText(t("stop").replace(/^\s*■\s*/,""));
+    if(seq.playing)$("sPlay").innerHTML=seqPauseHtml();
     var step=seq.p.s[Math.min(seq.idx,seq.p.s.length-1)];
     if(!seq.playing&&seq.idx<seq.p.s.length){
       $("sClock").textContent=step.m+" "+unitText("unit_minute_short","m");
@@ -5333,24 +5747,31 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
       $("sArtwork").setAttribute("data-dark",art.p);$("sArtwork").setAttribute("data-light",art.p);$("sArtwork").src="app-images/"+art.p;
     }
   }
-  function setSeqBtn(on){ var b=$("sPlay"); b.classList.toggle("on",on); b.textContent=on?t("stop"):t("seq_start"); $("sViz").parentNode.classList.toggle("playing",on); syncChakraPresentation(); if(seqVisual)seqVisual.sync(); setBg(on); }
+  function setSeqBtn(on){ var b=$("sPlay"); b.classList.toggle("on",on); if(on)b.innerHTML=seqPauseHtml(); else b.textContent=seq.paused?t("seq_resume"):t("seq_start");
+    var sb=$("sStop"); sb.hidden=!seqActive(); sb.textContent=t("stop").replace(/^\s*■\s*/,""); seqMini(); $("sViz").parentNode.classList.toggle("playing",on); syncChakraPresentation(); if(seqVisual)seqVisual.sync(); setBg(on); }
   function startSeq(){ if(!seq.p)return; ensureCtx();
     /* l'index du protocole, pas son nom : celui-ci est traduit et changerait
        de valeur selon la langue de l'utilisateur. */
     ST.play("proto", String(seq.p.stat || (seq.protoIdx !== null ? seq.protoIdx : "custom")));
-    NA.start(pname(seq.p), nativeText("notification_protocol",t("protos_head")), {
-      pause: function(){ stopSeq(false); }, stop: function(){ stopSeq(false); },
-      play:  function(){ if(!seq.playing) startSeq(); } });
-    var ti=ctx.currentTime; if(seq.idx>=seq.p.s.length)seq.idx=0;
+    seqOwn=true;
+    try{ NA.start(pname(seq.p), nativeText("notification_protocol",t("protos_head")), {
+      pause: function(){ pauseSeq(); }, stop: function(){ seqReset(false); },
+      play:  function(){ if(!seq.playing) startSeq(); } }); }finally{ seqOwn=false; }
+    var ti=ctx.currentTime, n=seq.p.s.length;
+    /* Reprise apres une pause : a la seconde exacte ou on l avait laissee. */
+    var resume=seq.paused&&seq.pausePos<seq.total, off=0;
+    if(resume){ off=seq.pausePos; var k=0; while(k<n-1&&off>=seqStepEnd(k))k++; seq.idx=k; }
+    else { if(seq.idx>=n)seq.idx=0; off=seqStepEnd(seq.idx-1); }
+    seq.paused=false; seq.pausePos=0;
     seq.native=NativeTone.start({voices:[{f:seq.p.s[seq.idx].f,g:1,p:0}],master:state.vol,fadeMs:50},
-      function(){ if(seq.playing){ stopSeq(true); startSeq(); } });
+      function(){ if(seq.playing){ var p=Math.min(seqPos(),seq.total); seqHalt(true); seq.paused=true; seq.pausePos=p; startSeq(); } });
     if(!seq.native){
       seq.master=ctx.createGain(); seq.master.gain.setValueAtTime(0.0001,ti); seq.master.gain.linearRampToValueAtTime(state.vol,ti+0.05); seq.master.connect(outBus());
       seq.osc=ctx.createOscillator(); seq.osc.type="sine"; seq.osc.frequency.setValueAtTime(seq.p.s[seq.idx].f,ti); seq.osc.connect(seq.master); seq.osc.start();
     }
     /* Reprise au debut de l etape en cours, comme avant ; mais le temps se
        mesure desormais a l horloge reelle (voir seqPos). */
-    seq.runOffset=seqStepEnd(seq.idx-1); seq.runStart=Date.now(); seq.elapsed=seq.runOffset; seq.remain=seqStepEnd(seq.idx)-seq.runOffset;
+    seq.runOffset=off; seq.runStart=Date.now(); seq.elapsed=seq.runOffset; seq.remain=seqStepEnd(seq.idx)-seq.runOffset;
     seq.playing=true; seqSyncNative(); setSeqBtn(true); updSeqUI(); seq.timer=setInterval(seqTick,1000);
     chakMusStart();
     var li=$("st"+seq.idx); if(li){ li.classList.remove("sweep"); void li.offsetWidth; li.classList.add("sweep"); } }
@@ -5383,11 +5804,21 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   document.addEventListener("visibilitychange",function(){ if(!document.hidden&&seq.playing){ seqTick(); seqSyncNative(); } });
   function updSeqUI(){ var s=seq.p.s[seq.idx]; $("sHz").textContent=s.f.toFixed(s.manual?4:2);lowHzNote("sLowHz",s.f); $("sStep").textContent=(seq.idx+1)+"/"+seq.p.s.length+" · "+stepShort(s);
     var mm=Math.floor(seq.remain/60),ss=seq.remain%60; $("sClock").textContent=mm+":"+(ss<10?"0":"")+ss; $("sBar").style.width=Math.min(100,(seq.elapsed/seq.total)*100)+"%"; highlight(seq.idx); syncChakraPresentation();
-    if($("vSeq").classList.contains("chakra-player"))$("sClock").textContent+=" · "+t("remaining"); }
-  function stopSeq(immediate){ chakMusStop(immediate); clearInterval(seq.timer);seq.timer=null; NativeTone.stop({fadeMs:immediate?20:60});
+    if($("vSeq").classList.contains("chakra-player"))$("sClock").textContent+=" · "+t("remaining"); seqMini(); }
+  /* stopSeq : arret complet (la pause en cours est oubliee) ; pauseSeq : arret
+     du son en gardant la position ; seqReset : arret et retour au debut. */
+  function stopSeq(immediate){ seqHalt(immediate); seq.paused=false; seq.pausePos=0; seqMini(); naSweep(); }
+  function pauseSeq(){ if(!seq.playing)return; var pos=Math.min(seqPos(),seq.total),n=seq.p.s.length,k=0;
+    while(k<n-1&&pos>=seqStepEnd(k))k++;
+    seqHalt(false); seq.paused=true; seq.pausePos=pos; seq.idx=k; seq.elapsed=pos; seq.remain=seqStepEnd(k)-pos;
+    updSeqUI(); setSeqBtn(false);
+    NA.update(pname(seq.p), nativeText("notification_protocol",t("protos_head")), false); }
+  function seqReset(immediate){ seqHalt(immediate); seq.paused=false; seq.pausePos=0; seq.idx=0; seq.elapsed=0;
+    if(seq.p)seqResetUI(); seqMini(); naSweep(); }
+  function seqHalt(immediate){ chakMusStop(immediate); clearInterval(seq.timer);seq.timer=null; NativeTone.stop({fadeMs:immediate?20:60});
     if(ctx&&seq.master){ var ti=ctx.currentTime,m=seq.master,o=seq.osc; try{m.gain.cancelScheduledValues(ti);m.gain.setValueAtTime(m.gain.value,ti);m.gain.linearRampToValueAtTime(0.0001,ti+(immediate?0.01:0.05));}catch(e){}
       setTimeout(function(){try{o.stop();o.disconnect();}catch(e){}try{m.disconnect();}catch(e){}},immediate?30:90); }
-    seq.master=null;seq.osc=null;seq.playing=false;setSeqBtn(false); naSweep(); ST.stop(); }
+    seq.master=null;seq.osc=null;seq.playing=false;setSeqBtn(false); naSweep(); if(!seqOwn)ST.stop(); }
 
 
   // Decorative motion at a comfortable visual pace; independent of audio synthesis.
@@ -5798,7 +6229,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
       /* L'ORDRE COMPTE : le service doit etre au premier plan avant que le son
          demarre, sinon Android traite la lecture comme n'importe quelle
          tentative en arriere-plan et la coupe quand meme. */
-      start: function(title, subtitle, h){ handler = h || null;
+      start: function(title, subtitle, h){ if(typeof seqYield==="function")seqYield(); handler = h || null;
         call("start", nativeArgs(title,subtitle,true)); },
       update: function(title, subtitle, playing){
         call("update", nativeArgs(title,subtitle,playing)); },
@@ -5812,7 +6243,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   /* naSweepAll : vrai des qu'un mode joue, quel qu'il soit. Sans ca le service
      resterait au premier plan apres l'arret du dernier mode branche. */
   function naSweepAll(){ return !!(med.playingId || gp.playing || state.playing
-    || seq.playing || pulse.playing || bin.playing); }
+    || seq.playing || seq.paused || pulse.playing || bin.playing); }
   function naSweep(){ if(!NA.on) return;
     if(naSweepTimer) clearTimeout(naSweepTimer);
     naSweepTimer = setTimeout(function(){ naSweepTimer = null;
@@ -7739,7 +8170,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   function medStopCurrent(){med.paused=false;var el=med.el;med.el=null;if(el){try{el.onended=null;el.ontimeupdate=null;el.onerror=null;el.onloadedmetadata=null;el.ondurationchange=null;el.onplaying=null;el.pause();}catch(e){}}var prev=med.playingId;med.playingId=null;if(prev){var b=$("medPlay_"+prev);if(b)b.textContent="▶";var c=$("medCard_"+prev);if(c)c.classList.remove("playing");}medProgSet(0,medSelected().dur);medUpdateDock();naSweep();ST.stop();}
   function medPlay(s){medStopCurrent();medTimerRearm();med.selectedId=s.id;unlockAudio();ST.play("music",s.id);NA.start(t(s.key),nativeText("notification_music",t("home_med")),{pause:function(){medQClear();medStopCurrent();},stop:function(){medQClear();medStopCurrent();},play:function(){if(med.paused)medResume();else if(!med.playingId)medPlay(s);},next:function(){medNavGo(1);},previous:function(){medNavGo(-1);}});var el=med.pool||(med.pool=new Audio()),myseq=++med.seq,wantSrc=medUrl(s.base),wantDur=s.dur>0?s.dur:0;el.src=wantSrc;el.loop=med.repeat&&!med.q.on;el.volume=Math.max(0,Math.min(1,(med.vol[s.id]===undefined?s.vol:med.vol[s.id])/100));el.preload="auto";function fresh(){var cs=el.currentSrc||"";return cs===wantSrc||cs.slice(-wantSrc.length)===wantSrc;}function push(){medTimerTick();if(myseq!==med.seq||!fresh())return;if(med.seekTo&&el.readyState>=1){var sk=med.seekTo;med.seekTo=null;if(sk.id===s.id){try{el.currentTime=sk.t;}catch(e){}}}var d=wantDur||el.duration;if(!isFinite(d)||d<=0)return;medProgSet(el.currentTime,d);}el.onloadedmetadata=push;el.ondurationchange=push;el.ontimeupdate=push;el.onended=function(){if(myseq!==med.seq)return;medStopCurrent();medQNext();};var hqFb=false;el.onerror=function(){if(myseq!==med.seq)return;if(hqFb&&!el.error)return;if(/\.flac$/.test(wantSrc)){hqFb=true;wantSrc=hqStd(wantSrc);el.src=wantSrc;var rf=el.play();if(rf&&rf.catch)rf.catch(function(){if(myseq===med.seq&&el.onerror)el.onerror();});return;}flashMsg(t("mix_err"));medQClear();medStopCurrent();};var slow=setTimeout(function(){if(myseq===med.seq&&med.el===el&&el.paused)flashMsg(t("mix_loading"));},500);el.onplaying=function(){clearTimeout(slow);};med.el=el;med.playingId=s.id;var p=el.play();if(p&&p.catch)p.catch(function(){if(myseq===med.seq&&el.onerror)el.onerror();});medRender();medUpdateDock();}
   function medPause(){if(!med.el||!med.playingId||med.paused)return;med.paused=true;try{med.el.pause();}catch(e){}ST.stop();medRender();medUpdateDock();}
-  function medResume(){if(!med.el||!med.playingId||!med.paused)return false;med.paused=false;var p=med.el.play();if(p&&p.catch)p.catch(function(){med.paused=true;medRender();medUpdateDock();});ST.play("music",med.playingId);medRender();medUpdateDock();return true;}
+  function medResume(){if(!med.el||!med.playingId||!med.paused)return false;seqYield();med.paused=false;var p=med.el.play();if(p&&p.catch)p.catch(function(){med.paused=true;medRender();medUpdateDock();});ST.play("music",med.playingId);medRender();medUpdateDock();return true;}
   function medToggle(s){if(med.playingId===s.id){if(med.paused)medResume();else medPause();return;}if(medQJump(s))return;medQClear();medPlay(s);}
   function medNavGo(delta){var i=medTrack(med.playingId||med.selectedId);if(i<0)return;if(delta<0&&med.playingId&&medPos()>3){medPlay(MEDMUSIC[i]);return;}if(med.q.on&&med.q.order){var n=med.q.order.length,p=(med.q.idx+delta+n)%n;med.q.idx=p;medQLabel();medPlay(MEDMUSIC[med.q.order[p]]);return;}medPlay(MEDMUSIC[(i+delta+MEDMUSIC.length)%MEDMUSIC.length]);}
   function medQLabel(){var ic=$("medPlayAllIco"),lb=$("medPlayAllLbl");if(!ic||!lb)return;var n=med.q.order?med.q.order.length:MEDMUSIC.length;if(med.q.on){ic.textContent="■";lb.textContent=t("stop").replace(/^[■▶]\s*/,"")+" · "+(med.q.idx+1)+"/"+n;}else{ic.textContent="▶";lb.textContent=t("geo_playall");}}
@@ -7850,7 +8281,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     $("musicStudioOpen").textContent=copy[1]+" ›";
   }
   var studioDialog=$("musicStudioDialog"), studioFrame=$("musicStudioFrame");
-  $("musicStudioOpen").addEventListener("click",function(){
+  $("musicStudioOpen").addEventListener("click",function(){ seqYield();
     if(!atlPlusGate())return;
     medFullHide();medQClear();medStopCurrent();
     studioFrame.src="studio-musical-plus.html?lang="+encodeURIComponent(lang);
