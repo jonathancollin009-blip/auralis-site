@@ -22,3 +22,7 @@ web-auth.js
 migrations
 .dev.vars
 ABONNEMENT_WEB.md
+
+# Offre promotionnelle Apple (AURALIS_PLUS, 2026-11-30) : module du Worker, pas une page.
+apple-offer.js
+AGENTS.md
