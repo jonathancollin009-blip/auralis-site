@@ -3121,6 +3121,9 @@ chak_dur:{fr:"Durée par chakra",en:"Time per chakra",es:"Duración por chakra"}
  seq_mini_now:{fr:"Protocole en cours",en:"Protocol playing",es:"Protocolo en curso"},
  seq_mini_paused:{fr:"Protocole en pause",en:"Protocol paused",es:"Protocolo en pausa"},
  seq_mini_open:{fr:"Revenir au protocole",en:"Back to the protocol",es:"Volver al protocolo"},
+ np_now:{fr:"En cours de lecture",en:"Now playing",es:"Reproduciendo"},
+ np_paused:{fr:"En pause",en:"Paused",es:"En pausa"},
+ np_open:{fr:"Revenir au lecteur",en:"Back to the player",es:"Volver al reproductor"},
  disc_seq:{fr:"Bien-être et relaxation — pas un usage médical. Écoute au casque ou sur enceintes.",en:"Wellness and relaxation — not medical use. Listen with headphones or speakers.",es:"Bienestar y relajación — no es un uso médico. Escucha con auriculares o altavoces."},
  tab_freq:{fr:"Fréquences",en:"Frequencies",es:"Frecuencias"},
  tab_proto:{fr:"Protocoles",en:"Protocols",es:"Protocolos"},
@@ -4055,6 +4058,13 @@ var SILENCE_URI="data:audio/wav;base64,UklGRqQMAABXQVZFZm10IBAAAAABAAEAQB8AAIA+A
   Object.assign(XTRA.zht,{"seq_resume":"▶  繼續","seq_mini_now":"方案播放中","seq_mini_paused":"方案已暫停","seq_mini_open":"返回方案"});
   Object.assign(XTRA.lo,{"seq_resume":"▶  ຟັງຕໍ່","seq_mini_now":"ກຳລັງຫຼິ້ນໂປຣໂຕຄໍ","seq_mini_paused":"ໂປຣໂຕຄໍຢຸດຊົ່ວຄາວ","seq_mini_open":"ກັບໄປທີ່ໂປຣໂຕຄໍ"});
   Object.assign(XTRA.hi,{"seq_resume":"▶  फिर शुरू करें","seq_mini_now":"प्रोटोकॉल चल रहा है","seq_mini_paused":"प्रोटोकॉल रुका हुआ है","seq_mini_open":"प्रोटोकॉल पर लौटें"});
+  /* AURALIS_NOW_PLAYING_V1 : traductions (aussi dans les JSON sources). */
+  Object.assign(XTRA.de,{"np_now":"Wird abgespielt","np_paused":"Pausiert","np_open":"Zurück zum Player"});
+  Object.assign(XTRA.it,{"np_now":"In riproduzione","np_paused":"In pausa","np_open":"Torna al lettore"});
+  Object.assign(XTRA.zh,{"np_now":"正在播放","np_paused":"已暂停","np_open":"返回播放器"});
+  Object.assign(XTRA.zht,{"np_now":"正在播放","np_paused":"已暫停","np_open":"返回播放器"});
+  Object.assign(XTRA.lo,{"np_now":"ກຳລັງຫຼິ້ນ","np_paused":"ຢຸດຊົ່ວຄາວ","np_open":"ກັບໄປທີ່ເຄື່ອງຫຼິ້ນ"});
+  Object.assign(XTRA.hi,{"np_now":"चल रहा है","np_paused":"रुका हुआ","np_open":"प्लेयर पर लौटें"});
   /* AURALIS_RESTART_LABEL_V1 : traductions (aussi dans les JSON sources). */
   Object.assign(XTRA.de,{"timer_restart":"Neu starten"});
   Object.assign(XTRA.it,{"timer_restart":"Ricomincia"});
@@ -4333,7 +4343,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     if(seqVisual)seqVisual.sync();
   }
   function toggleTheme(){ settings.theme=(curTheme()==="light")?"dark":"light"; saveSettings(); applyTheme(); }
-  var APP_VERSION="1.1.2";
+  var APP_VERSION="1.1.4";
 
   var ctx=null;
   /* Android : tampon « playback » (plus grand) contre la friture des sons generes
@@ -4814,7 +4824,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   function pwStopAudio(){ _startGen++; _startPending=false;
     [function(){ stopSingle(true); },function(){ stopSeq(true); },function(){ pulseStop(true); },
      function(){ binStop(true,false); },function(){ gQueueClear(); gStop(true); },
-     function(){ medQClear(); medStopCurrent(); }].forEach(function(f){ try{ f(); }catch(e){} }); }
+     function(){ medQClear(); medStopCurrent(); },function(){ NP=null; seqMini(); }].forEach(function(f){ try{ f(); }catch(e){} }); }
   function openPaywall(st){ _gateDone=true; pwStopAudio(); _pwShown=true; pwSetText(); pwSetPrice(st); pwErr(null); show("paywall"); }
   function pwBusy(b){ $("pwSubscribe").disabled=b; $("pwSubscribe").textContent=b?t("pw_loading"):t("pw_cta"); }
   $("pwSubscribe").addEventListener("click",function(){
@@ -5126,7 +5136,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     if(v==="home"){ animHomeCards(); }
     else { var back=(NAV_LEVEL[v]||0)<(NAV_LEVEL[curView]||0);
       var el=$("v"+cap(v)); if(el){ el.classList.remove("nav-fwd","nav-back"); void el.offsetWidth; el.classList.add(back?"nav-back":"nav-fwd"); } }
-    curView=v; if(seqVisual)seqVisual.sync(); if(typeof seqMini==="function")seqMini();
+    curView=v; if(typeof NP!=="undefined"&&NP&&NP.held&&NP.view===v)NP.held=false; if(seqVisual)seqVisual.sync(); if(typeof seqMini==="function")seqMini();
     /* Chaque ecran repart en haut. Le document est le conteneur de defilement
        commun a toutes les vues : sans cette remise a zero, un ecran hérite du
        defilement du precedent et s affiche en-tete hors champ. Le navigateur
@@ -5312,9 +5322,12 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     });
     var foot=document.createElement("p"); foot.className="freqfoot"; foot.textContent=t("freq_footer"); list.appendChild(foot);
   }
-  $("back").addEventListener("click",function(){ stopSingle(false); show(returnTo); });
+  $("back").addEventListener("click",function(){ show(returnTo); });
 
   function openPlayer(m, from){
+    if(npHas("single")){ var c0=state.cur;
+      if(state.playing&&c0&&c0.n===m.n&&c0.f===m.f&&!!c0.manual===!!m.manual){ returnTo=from||"lib"; show("play"); return; }
+      stopSingle(true); NP=null; }
     returnTo=from||"lib";
     state.cur=m;
     var manual=!!m.manual; $("manualWrap").hidden=!manual; $("vPlay").classList.toggle("manualmode",manual); mpulseRender();
@@ -5475,11 +5488,11 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   $("mBpm").addEventListener("input",function(){ mpulseSet({bpm:parseInt(this.value,10)}); });
   $("mBpmDown").addEventListener("click",function(){ mpulseSet({bpm:mpulse.bpm-1}); });
   $("mBpmUp").addEventListener("click",function(){ mpulseSet({bpm:mpulse.bpm+1}); });
-  function startSingle(){ if(!state.cur)return; ensureCtx();
+  function startSingle(){ if(!state.cur)return; soundYield("single"); ensureCtx();
     ST.play("freq", state.cur.n);
     NA.start(state.cur.manual?t("manual_title"):tn(state.cur.n), nativeText("notification_frequency",t("tab_freq"))+" · "+curHz().toFixed(state.cur.manual?4:2)+" Hz"+(mpulseActive()?" · "+mpulse.bpm+" "+mpulseUnit():""), {
       pause: function(){ stopSingle(false); }, stop: function(){ stopSingle(false); },
-      play:  function(){ if(!state.playing) startSingle(); } });
+      play:  function(){ if(!state.playing) startSingle(); } }, "single");
     var ti=ctx.currentTime,f=curHz(),tr=mpulseTrem();
     state.native=NativeTone.start({voices:[{f:f,g:1,p:0}],master:state.vol,fadeMs:50,trem:tr},
       function(){ if(state.playing){ stopSingle(true); startSingle(); } });
@@ -5743,11 +5756,12 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     if(!NativeTone.update({master:state.vol,glideMs:20}) && seq.master && ctx)seq.master.gain.setTargetAtTime(seq.playing?state.vol:0,ctx.currentTime,0.02); chakMusVol(); });
   $("sPlay").addEventListener("click",function(){ if(seq.playing){ unlockAudio(); pauseSeq(); } else startWhenReady(startSeq); });
   $("sStop").addEventListener("click",function(){ seqReset(false); });
-  $("seqMiniOpen").addEventListener("click",function(){ if(seqActive())show("seq"); });
-  $("seqMiniToggle").addEventListener("click",function(){ if(seq.playing){ unlockAudio(); pauseSeq(); } else if(seq.paused)startWhenReady(startSeq); });
-  $("seqMiniStop").addEventListener("click",function(){ seqReset(false); });
+  $("seqMiniOpen").addEventListener("click",function(){ if(seqActive())show("seq"); else npOpen(); });
+  $("seqMiniToggle").addEventListener("click",function(){ if(!seqActive()){ npToggle(); return; } if(seq.playing){ unlockAudio(); pauseSeq(); } else if(seq.paused)startWhenReady(startSeq); });
+  $("seqMiniStop").addEventListener("click",function(){ if(!seqActive()){ npStop(); return; } seqReset(false); });
   function seqPauseHtml(){ return '<span class="seqpauseico" aria-hidden="true"></span>'+htmlText(t("pause")); }
   function seqMini(){ var m=$("seqMini"); if(!m)return;
+    if(!seqActive())return npMini(m);
     var on=seqActive()&&curView!=="seq"&&curView!=="paywall";
     m.hidden=!on; document.body.classList.toggle("seqmini-on",on); if(!on)return;
     var n=seq.p.s.length,k=Math.min(seq.idx,n-1),st=seq.p.s[k],left=Math.max(0,seq.total-seq.elapsed),mm=Math.floor(left/60),ss=left%60;
@@ -5784,14 +5798,14 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   }
   function setSeqBtn(on){ var b=$("sPlay"); b.classList.toggle("on",on); if(on)b.innerHTML=seqPauseHtml(); else b.textContent=seq.paused?t("seq_resume"):t("seq_start");
     var sb=$("sStop"); sb.hidden=!seqActive(); sb.textContent=t("stop").replace(/^\s*■\s*/,""); seqMini(); $("sViz").parentNode.classList.toggle("playing",on); syncChakraPresentation(); if(seqVisual)seqVisual.sync(); setBg(on); }
-  function startSeq(){ if(!seq.p)return; ensureCtx();
+  function startSeq(){ if(!seq.p)return; soundYield("seq"); ensureCtx();
     /* l'index du protocole, pas son nom : celui-ci est traduit et changerait
        de valeur selon la langue de l'utilisateur. */
     ST.play("proto", String(seq.p.stat || (seq.protoIdx !== null ? seq.protoIdx : "custom")));
     seqOwn=true;
     try{ NA.start(pname(seq.p), nativeText("notification_protocol",t("protos_head")), {
       pause: function(){ pauseSeq(); }, stop: function(){ seqReset(false); },
-      play:  function(){ if(!seq.playing) startSeq(); } }); }finally{ seqOwn=false; }
+      play:  function(){ if(!seq.playing) startSeq(); } }, "seq"); }finally{ seqOwn=false; }
     var ti=ctx.currentTime, n=seq.p.s.length;
     /* Reprise apres une pause : a la seconde exacte ou on l avait laissee. */
     var resume=seq.paused&&seq.pausePos<seq.total, off=0;
@@ -6049,7 +6063,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     b.addEventListener("click",function(){ gQueueClear(); geoState.filter=gf.k; Array.prototype.forEach.call(gfEl.children,function(x){x.setAttribute("aria-pressed",x.getAttribute("data-k")===gf.k?"true":"false");}); gPaintCollectionMode(); gRenderList(); });
     gfEl.appendChild(b);
   });
-  function openGeoCat(cat){ gQueueClear(); geoState.filter=cat;
+  function openGeoCat(cat){ if(!npHas("geo"))gQueueClear(); geoState.filter=cat;
     Array.prototype.forEach.call(gfEl.children,function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-k")===cat?"true":"false"); });
     gPaintCollectionMode(); gRenderList(); show("geo"); }
 
@@ -6182,7 +6196,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
       } else if(snowMode){ b.innerHTML='<span class="gtvis"'+gtvisAttr+'>'+vis+'</span><span class="snowcopy"><b>'+htmlText(tn(fig.name))+'</b><i class="snowplay" aria-hidden="true">▶</i></span>';
       } else b.innerHTML='<span class="gtvis"'+gtvisAttr+'>'+vis+'</span><span class="gtname">'+tn(fig.name)+'</span>';
       if(pending){ b.setAttribute("aria-disabled","true"); b.addEventListener("click",function(){ flashMsg(t("crop_audio_coming")); }); }
-      else b.addEventListener("click",function(){ gQueueClear(); gOpen(i,"geo"); }); el.appendChild(b); }); }
+      else b.addEventListener("click",function(){ if(!(npHas("geo")&&gp.figIdx===i))gQueueClear(); gOpen(i,"geo"); }); el.appendChild(b); }); }
 
   /* ---- Service de lecture natif (2026-09-04) ----
      Android 16 coupe le son des applications en arriere-plan qui n'ont pas
@@ -6264,7 +6278,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
       /* L'ORDRE COMPTE : le service doit etre au premier plan avant que le son
          demarre, sinon Android traite la lecture comme n'importe quelle
          tentative en arriere-plan et la coupe quand meme. */
-      start: function(title, subtitle, h){ if(typeof seqYield==="function")seqYield(); handler = h || null;
+      start: function(title, subtitle, h, kind){ if(typeof seqYield==="function")seqYield(); handler = h || null; if(kind&&typeof npBegin==="function")npBegin(kind,h);
         call("start", nativeArgs(title,subtitle,true)); },
       update: function(title, subtitle, playing){
         call("update", nativeArgs(title,subtitle,playing)); },
@@ -6279,6 +6293,69 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
      resterait au premier plan apres l'arret du dernier mode branche. */
   function naSweepAll(){ return !!(med.playingId || gp.playing || state.playing
     || seq.playing || seq.paused || pulse.playing || bin.playing); }
+  /* AURALIS_NOW_PLAYING_V1 : tous les sons survivent a la navigation (demande de
+     Jonathan, 2026-12-06). NP = le son en cours (ou mis en pause depuis la barre :
+     held). Un seul son a la fois : en lancer un autre coupe completement le
+     precedent, comme pour les protocoles. */
+  var NP=null, npTimerId=null;
+  function npView(k){ return k==="single"?"play":k==="geo"?"geoPlay":k==="pulse"?"pulse":k==="med"?"medmusic":k==="seq"?"seq":
+    (amb.on?"amb":bin.atelier?"binAtelier":bin.manual?"binManual":"binPlayer"); }
+  function npActive(k){ return k==="single"?!!state.playing:k==="pulse"?!!pulse.playing:k==="geo"?!!(gp.playing||gQueueOn()):
+    k==="bin"?!!bin.playing:k==="med"?!!med.playingId:k==="seq"?seqActive():false; }
+  function npHas(k){ return !!(NP&&NP.kind===k&&(NP.held||npActive(k))); }
+  function npPlaying(k){ return k==="med"?!!(med.playingId&&!med.paused):npActive(k); }
+  function npBegin(k,h){ var v=npView(k), keep=NP&&NP.kind===k?NP.ret:null;
+    NP={kind:k,h:h,view:v,held:false,ret:curView===v?returnTo:(keep||returnTo)}; setTimeout(seqMini,30); }
+  function soundYield(except){
+    if(except!=="seq")seqYield();
+    if(except!=="single"&&state.playing)stopSingle(true);
+    if(except!=="pulse"&&pulse.playing)pulseStop(true);
+    if(except!=="geo"&&(gp.playing||gQueueOn())){ gQueueClear(); if(gp.playing)gStop(true); }
+    if(except!=="bin"&&bin.playing)binStop(true,false);
+    if(except!=="med"&&med.playingId){ medQClear(); medStopCurrent(); }
+    if(NP&&NP.kind!==except)NP=null;
+    seqMini(); }
+  function npClock(x){ x=Math.max(0,Math.round(x)); var m=Math.floor(x/60),r=x%60; return m+":"+(r<10?"0":"")+r; }
+  function npInfo(k){ try{
+    if(k==="single"){ var c=state.cur||{}, r=tHandle?tLeft():0;
+      return {name:c.manual?t("manual_title"):tn(c.n), sub:t("tab_freq")+" · "+curHz().toFixed(c.manual?4:2)+" Hz"+(r>0?" · "+npClock(r):"")}; }
+    if(k==="pulse")return {name:$("pulseTitle").textContent, sub:pulse.bpm+" "+unitText("unit_bpm","bpm")};
+    if(k==="geo")return {name:tn(gp.fig.name), sub:t("tab_geo")+(gQueueOn()?" · "+(gQueue.idx+1)+"/"+gQueue.list.length:"")};
+    if(k==="bin"){ var tm=bin.duration>0;
+      return {name:amb.on?t("amb_"+amb.sel.id+"_t"):binTitle(),
+        sub:(amb.on?t("amb_title"):(bin.track&&!bin.manual&&!bin.atelier?binTrackName(bin.track):t("bin_playing")))+(tm?" · "+binFormat(bin.remaining):""),
+        prog:tm?1-bin.remaining/(bin.duration*60):0}; }
+    if(k==="med"){ var s=MEDMUSIC[medTrack(med.playingId)]||medSelected(), d=s.dur||0, p=medPos();
+      return {name:t(s.key), sub:t("home_med")+" · "+npClock(p)+(d?" / "+npClock(d):""), prog:d?p/d:0}; }
+  }catch(e){} return {name:brandName(), sub:""}; }
+  function npMini(m){ var k=NP&&NP.kind;
+    var on=!!(k&&k!=="seq"&&(NP.held||npActive(k))&&curView!==NP.view&&curView!=="paywall");
+    m.hidden=!on; document.body.classList.toggle("seqmini-on",on);
+    if(on&&!npTimerId)npTimerId=setInterval(function(){ seqMini(); },1000);
+    if(!on&&npTimerId){ clearInterval(npTimerId); npTimerId=null; }
+    if(!on)return;
+    var playing=npPlaying(k), x=npInfo(k);
+    m.classList.toggle("playing",playing); m.classList.toggle("paused",!playing);
+    $("seqMiniKicker").textContent=t(playing?"np_now":"np_paused");
+    $("seqMiniName").textContent=x.name; $("seqMiniInfo").textContent=x.sub;
+    $("seqMiniBar").style.width=Math.max(0,Math.min(100,(x.prog||0)*100))+"%";
+    $("seqMiniOpen").setAttribute("aria-label",t("np_open")+" : "+x.name);
+    var b=$("seqMiniToggle");
+    if(playing){ b.innerHTML='<span class="seqpauseico" aria-hidden="true"></span>'; b.setAttribute("aria-label",t("pause")); }
+    else { b.textContent="▶"; b.setAttribute("aria-label",t("seq_resume").replace(/^\s*▶\s*/,"")); }
+    $("seqMiniStop").setAttribute("aria-label",t("stop").replace(/^\s*■\s*/,"")); }
+  function npToggle(){ if(!NP)return; var k=NP.kind, h=NP.h;
+    if(k==="med"){ unlockAudio(); if(med.paused)medResume(); else medPause(); seqMini(); return; }
+    if(npActive(k)){ unlockAudio(); NP.held=true; if(h&&h.pause)h.pause(); seqMini(); return; }
+    NP.held=false; if(h&&h.play){ if(k==="geo")h.play(); else startWhenReady(function(){ h.play(); }); } seqMini(); }
+  function npStop(){ if(!NP)return; var k=NP.kind, h=NP.h; NP=null;
+    if(k==="geo")gQueueClear();
+    if(npActive(k)&&h&&h.stop)h.stop();
+    seqMini(); }
+  function npOpen(){ if(!NP)return; var k=NP.kind, v=NP.view;
+    if(k==="med"){ openMedMusic(); return; }
+    if(k==="bin"){ if(v==="amb")openAmb(); else if(v==="binManual")openBinManual(); else if(v==="binAtelier")openAtelier(null,false,""); else if(bin.track)openBinPlayer(bin.track); else openBinInput(); return; }
+    returnTo=NP.ret||"home"; show(v); }
   function naSweep(){ if(!NA.on) return;
     if(naSweepTimer) clearTimeout(naSweepTimer);
     naSweepTimer = setTimeout(function(){ naSweepTimer = null;
@@ -6330,8 +6407,8 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   function gQueueClear(){ if(!gQueueOn())return;
     if(gQueue.savedLoop!==null){ gp.loop=gQueue.savedLoop; gQueueSetLoopUI(gp.loop); }
     gQueue.list=null; gQueue.idx=0; gQueue.savedLoop=null; }
-  function gQueueOpen(){ var i=gQueue.list[gQueue.idx];
-    gOpen(i,"geo");
+  function gQueueOpen(stay){ var i=gQueue.list[gQueue.idx];
+    gOpen(i,"geo",stay);
     /* Une figure a la fois : en boucle infinie, la piste ne se termine jamais
        et l enchainement ne partirait pas. */
     gp.loop=false; gQueueSetLoopUI(false);
@@ -6339,7 +6416,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     startWhenReady(gPlay); }
   function gQueueNext(){ if(!gQueueOn())return false;
     if(gQueue.idx+1>=gQueue.list.length){ gQueueClear(); return false; }
-    gQueue.idx++; gQueueOpen(); return true; }
+    gQueue.idx++; gQueueOpen(curView!=="geoPlay"); return true; }
   function gQueueStart(cat){ var list=[]; GEO.forEach(function(f,i){ if(f.cat===cat)list.push(i); });
     if(!list.length)return;
     if(SHUF.on("geo")) list=shuffled(list);
@@ -6348,7 +6425,8 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   $("geoShuffle").addEventListener("click",function(){ var on=SHUF.toggle("geo");
     /* file deja en cours : on re-ordonne la suite, la figure en cours continue */
     if(gQueueOn()) gQueue.list=requeueTail(gQueue.list, gQueue.idx, on); });
-  function gOpen(i, from){ gStop(true); returnTo=from||"geo"; gp.fig=GEO[i]; gp.figIdx=i; for(var sk in SAMPLES){ loadSamples(sk); }
+  function gOpen(i, from, stay){ if(!stay&&npHas("geo")&&gp.fig&&gp.figIdx===i){ returnTo=from||"geo"; show("geoPlay"); return; }
+    if(!stay&&NP&&NP.kind==="geo")NP=null; gStop(true); if(!stay)returnTo=from||"geo"; gp.fig=GEO[i]; gp.figIdx=i; for(var sk in SAMPLES){ loadSamples(sk); }
     $("gTitle").textContent=tn(gp.fig.name); $("gSym").textContent=geoSymbol(gp.fig); $("gRatios").textContent=tn(gp.fig.ratios);
     var ph=$("gPhoto"); if(gp.fig.photo){ var playPhoto=gp.fig.photo; ph.removeAttribute("data-dark"); ph.removeAttribute("data-light"); if(gp.fig.cat==="snowflake"){ph.setAttribute("data-dark",gp.fig.photo);ph.setAttribute("data-light","snow-light-"+gp.fig.photo);playPhoto=curTheme()==="light"?"snow-light-"+gp.fig.photo:gp.fig.photo;} ph.src="app-images/"+playPhoto; ph.hidden=false; ph.classList.toggle("incolor", gp.fig.cat==="planet"||gp.fig.cat==="color"||gp.fig.cat==="sacred"||gp.fig.cat==="snowflake"||gp.fig.cat==="crop"); $("gViz").style.visibility="hidden"; } else { ph.hidden=true; ph.removeAttribute("src"); ph.removeAttribute("data-dark"); ph.removeAttribute("data-light"); $("gViz").style.visibility="visible"; }
     if(ph.parentNode){ var photoOrb=!!gp.fig.photo&&(gp.fig.cat==="planet"||gp.fig.cat==="color"||gp.fig.cat==="crop"||gp.fig.cat==="sacred"||gp.fig.cat==="snowflake"); ph.parentNode.classList.toggle("photobig",!!gp.fig.photo); ph.parentNode.classList.toggle("photoorb",photoOrb); }
@@ -6371,8 +6449,8 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     $("gNow").hidden=!musUI; $("gRow").hidden=false; $("gNotesLabel").hidden=musUI;
     var showInstr = musUI && GORDER.length>1;
     $("gInstrLabel").hidden=!showInstr; $("gInstr").hidden=!showInstr;
-    gUpdateModeUI(); gSetBtn(false); show("geoPlay"); }
-  $("gBack").addEventListener("click",function(){ gQueueClear(); gStop(false); show(returnTo); });
+    gUpdateModeUI(); gSetBtn(false); if(!stay)show("geoPlay"); }
+  $("gBack").addEventListener("click",function(){ show(returnTo); });
   $("gLoopOn").addEventListener("click",function(){ gSetLoop(true); }); $("gLoopOff").addEventListener("click",function(){ gSetLoop(false); });
   function gSetLoop(v){ gp.loop=v; $("gLoopOn").setAttribute("aria-pressed",v?"true":"false"); $("gLoopOff").setAttribute("aria-pressed",v?"false":"true"); if(gp.playing){ gStop(true); setTimeout(gPlay,60); } }
   /* Interface musicale = figures « planete » et « couleur » uniquement (les
@@ -6411,13 +6489,13 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     GEO.forEach(function(f,i){ if(f.cat===cat&&f.audio)out.push(i); }); return out; }
   function gNavGo(delta){ if(!gp.fig||!gp.fig.audio)return;
     if(gQueueOn()){ var n=gQueue.list.length, i=(gQueue.idx+delta+n)%n;
-      gQueue.idx=i; gQueueOpen(); return; }
+      gQueue.idx=i; gQueueOpen(curView!=="geoPlay"); return; }
     var list=gNavList(); if(!list.length)return;
     var pos=list.indexOf(gp.figIdx); if(pos<0)pos=0;
     /* on retient l'etat AVANT gOpen, qui appelle gStop et remet gp.playing a
        false : sinon un « suivant » a l'arret demarrerait le son tout seul. */
     var wasPlaying=gp.playing;
-    gOpen(list[(pos+delta+list.length)%list.length], returnTo);
+    gOpen(list[(pos+delta+list.length)%list.length], returnTo, curView!=="geoPlay");
     if(wasPlaying) startWhenReady(gPlay); }
   /* Position dans la piste : sert au bouton precedent, qui recommence au lieu
      de reculer passe 3 secondes (convention Spotify). */
@@ -6664,7 +6742,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     /* <audio> enregistre : il continue ecran verrouille, pas de verrou d ecran. */
     gp.playing=true; gSetBtn(true);
   }
-  function gPlay(){ if(!gp.fig)return; ensureCtx(); unlockAudio();
+  function gPlay(){ if(!gp.fig)return; soundYield("geo"); ensureCtx(); unlockAudio();
     ST.play("geo", gp.fig.audio || gp.fig.name);
     NA.start(tn(gp.fig.name), nativeText("notification_geometry",t("geo_head")), {
       pause: function(){ if(gp.playing){ gQueueClear(); gStop(false); } },
@@ -6672,7 +6750,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
       play:  function(){ if(!gp.playing) startWhenReady(gPlay); },
       next:     function(){ gNavGo(1); },
       previous: function(){ if(gp.playing&&gTrackPos()>3){ gRestart(); return; } gNavGo(-1); }
-    });
+    }, "geo");
     if(gp.fig.audio){ gPlayAudio(); return; }
     gPlaySynth(); }
   /* Synthese native : reservee aux figures a une seule note -- soit les 20
@@ -6887,14 +6965,14 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   // ================= 432 Hz PULSÉ =================
   var pulse={bpm:72,vol:0.5,playing:false,master:null,osc:null,trem:null,dc:null,lfo:null,lfoGain:null};
   function pulseSetBtn(on){ var b=$("pPlay"); b.classList.toggle("on",on); b.textContent=on?t("stop"):t("play"); var st=$("pViz").parentNode; st.classList.toggle("playing",on); if(on)st.style.setProperty("--pulse-dur",(60/pulse.bpm).toFixed(3)+"s"); else st.style.removeProperty("--pulse-dur"); setBg(false); }
-  function pulseStart(){ ensureCtx(); unlockAudio();
+  function pulseStart(){ soundYield("pulse"); ensureCtx(); unlockAudio();
     /* pulseStart declare `var t=ctx.currentTime` : par hissage, `t` vaut
        undefined des l'entree de la fonction et masque la fonction de
        traduction. On reprend donc le titre deja affiche, qui est traduit. */
     ST.play("pulse", String(pulse.bpm));
     NA.start($("pulseTitle").textContent, pulse.bpm+" "+unitText("unit_bpm","bpm"), {
       pause: function(){ pulseStop(false); }, stop: function(){ pulseStop(false); },
-      play:  function(){ if(!pulse.playing) pulseStart(); } });
+      play:  function(){ if(!pulse.playing) pulseStart(); } }, "pulse");
     var t=ctx.currentTime+0.05;
     /* base 0.65 / profondeur 0.35 : l amplitude oscille entre 0,30 et 1,00,
        exactement la plage du trem Web Audio ci-dessous (offset continu 0,65
@@ -6919,11 +6997,12 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
       setTimeout(function(){ [o,l,d].forEach(function(nd){ try{nd.stop();nd.disconnect();}catch(e){} }); try{m.disconnect();}catch(e){} }, immediate?40:140); }
     pulse.master=null; pulse.osc=null; pulse.trem=null; pulse.dc=null; pulse.lfo=null; pulse.lfoGain=null; pulse.playing=false; pulseSetBtn(false); naSweep(); ST.stop(); }
   function pulseUpdTitle(){ $("pulseTitle").textContent=t("pulse_base")+" @ "+pulse.bpm+" "+unitText("unit_bpm","bpm"); }
-  function openPulse(from,bpm){ pulseStop(true); returnTo=from||"home";
+  function openPulse(from,bpm){ if(pulse.playing&&(typeof bpm!=="number"||bpm===pulse.bpm)){ returnTo=from||"home"; show("pulse"); return; }
+    if(NP&&NP.kind==="pulse")NP=null; pulseStop(true); returnTo=from||"home";
     if(typeof bpm==="number"){ pulse.bpm=Math.max(40,Math.min(120,bpm)); }
     $("pBpm").value=pulse.bpm; $("pBpmVal").textContent=pulse.bpm+" "+unitText("unit_bpm","bpm"); $("pBpmNum").textContent=pulse.bpm;
     pulseUpdTitle(); pulseSetBtn(false); show("pulse"); }
-  $("pBack").addEventListener("click",function(){ pulseStop(false); show(returnTo); });
+  $("pBack").addEventListener("click",function(){ show(returnTo); });
   $("pBpm").addEventListener("input",function(){ pulse.bpm=parseInt(this.value,10); $("pBpmVal").textContent=pulse.bpm+" "+unitText("unit_bpm","bpm"); $("pBpmNum").textContent=pulse.bpm; pulseUpdTitle();
     if(pulse.playing){ if(pulse.lfo&&ctx)pulse.lfo.frequency.setTargetAtTime(pulse.bpm/60,ctx.currentTime,0.05); $("pViz").parentNode.style.setProperty("--pulse-dur",(60/pulse.bpm).toFixed(3)+"s"); } });
   $("pVol").addEventListener("input",function(){ pulse.vol=parseInt(this.value,10)/100; $("pVolLbl").textContent=this.value;
@@ -7179,12 +7258,15 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
 };
   function bcT(k){return (BIN_CAT_TXT[lang]||BIN_CAT_TXT.en)[k]||BIN_CAT_TXT.en[k]||"";}
   function binCollectionCount(n){return bcT("count").replace("{n}",String(n));}
-  function binTracks(){ return (bin.intent&&BIN_TRACKS[bin.intent.band])||[]; }
+  var binCatI=null;
+function binTracks(){ var i=binCatI||bin.intent; return (i&&BIN_TRACKS[i.band])||[]; }
+function binLive(){ return !!(bin.playing||npHas("bin")); }
+function binDrop(){ binStop(true,false); if(NP&&NP.kind==="bin")NP=null; }
   function binTrackName(tr){ var n=tr.name&&(tr.name[lang]||tr.name.en); return n||(bcT("track")+" "+(binTracks().indexOf(tr)+1)); }
   function binCatMark(){ var el=$("binTracks"); if(!el)return; var l=binTracks();
     Array.prototype.forEach.call(el.children,function(b,i){ var sel=!bin.manual&&l[i]===bin.track;
       b.setAttribute("aria-pressed",sel?"true":"false"); b.classList.toggle("playing",sel&&bin.playing); b.setAttribute("aria-label",binTrackName(l[i])+" — "+binTitle()); }); }
-  function binCatRender(){ var el=$("binTracks"), p=bin.intent||BIN_INTENTS[0]; if(!el)return;
+  function binCatRender(){ var el=$("binTracks"), p=binCatI||bin.intent||BIN_INTENTS[0]; if(!el)return;
     $("binCatTitle").textContent=binIntentTitle(p); $("binCatDesc").textContent=t("bin_int_"+p.key+"_d"); $("binTracksLabel").textContent=bcT("head"); $("binTracksCount").textContent=binCollectionCount(binTracks().length); $("binCatHeadphones").textContent=t("bin_headphones");
     var ph="app-images/"+p.photo; if($("binCatPhoto").getAttribute("src")!==ph)$("binCatPhoto").setAttribute("src",ph);
     var focused=el.contains(document.activeElement)?document.activeElement.getAttribute("data-track"):null;
@@ -7195,12 +7277,15 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
       b.addEventListener("click",function(){openBinPlayer(tr);});
       el.appendChild(b); });
     binCatMark(); if(focused){var target=el.querySelector('[data-track="'+focused+'"]'); if(target)target.focus({preventScroll:true});} }
-  function openBinCat(p){ binStop(true,false); bin.manual=false; bin.intent=p; bin.f1=108-p.beat/2; bin.f2=108+p.beat/2; bin.duration=0; bin.remaining=0; bin.timerDone=false;
+  function openBinCat(p){ binCatI=p;
+    if(binLive()){ binCatRender(); show("binCat"); return; }
+    binStop(true,false); if(typeof amb!=="undefined")amb.on=false; bin.atelier=false; bin.manual=false; bin.intent=p; bin.f1=108-p.beat/2; bin.f2=108+p.beat/2; bin.duration=0; bin.remaining=0; bin.timerDone=false;
     bin.track=binTracks()[0]||null; $("binPlay").disabled=false; $("binPlayerSlot").appendChild($("binSessionPanel")); binUpdateUi(); show("binCat"); }
-  $("binCatBack").addEventListener("click",function(){ binStop(true,false); show("binInput"); });
+  $("binCatBack").addEventListener("click",function(){ if(!binLive())binStop(true,false); show("binInput"); });
   $("binCatTheme").addEventListener("click",toggleTheme);
-  function openBinInput(){ binStop(true,false); bin.manual=false; $("binPlay").disabled=false; if(binMan)binManCard(); binReset(); returnTo="home"; renderBinPresets(); binUpdateUi(); show("binInput"); }
-  $("binBack").addEventListener("click",function(){ binStop(true,false); show("home"); });
+  function openBinInput(){ if(binLive()){ returnTo="home"; renderBinPresets(); show("binInput"); return; }
+    binStop(true,false); if(typeof amb!=="undefined")amb.on=false; bin.atelier=false; binCatI=null; bin.manual=false; $("binPlay").disabled=false; if(binMan)binManCard(); binReset(); returnTo="home"; renderBinPresets(); binUpdateUi(); show("binInput"); }
+  $("binBack").addEventListener("click",function(){ if(!binLive())binStop(true,false); show("home"); });
   $("binThemeBtn").addEventListener("click",toggleTheme);
   function binTick(){
     if(!bin.playing||bin.duration===0)return;
@@ -7208,9 +7293,9 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     if(bin.remaining<=0){binStop(false,false);bin.remaining=0;bin.timerDone=true;}
     binTimerUi();
   }
-  function binStart(){ if(bin.playing||(bin.manual&&!binManCheck()))return; ensureCtx(); unlockAudio(); if(bin.duration>0&&bin.remaining<=0)bin.remaining=bin.duration*60; bin.timerDone=false;
+  function binStart(){ if(bin.playing||(bin.manual&&!binManCheck()))return; soundYield("bin"); ensureCtx(); unlockAudio(); if(bin.duration>0&&bin.remaining<=0)bin.remaining=bin.duration*60; bin.timerDone=false;
     ST.play("bin",amb.on?"amb_"+amb.sel.id:(bin.atelier?"atelier":bin.manual?"manual":(bin.intent?bin.intent.key:"binaural")));
-    NA.start(amb.on?t("amb_"+amb.sel.id+"_t"):nativeText("notification_binaural",t("bin_playing")),binTitle(),{pause:function(){binStop(false,true);},stop:function(){binStop(false,false);},play:function(){if(!bin.playing)binStart();}});
+    NA.start(amb.on?t("amb_"+amb.sel.id+"_t"):nativeText("notification_binaural",t("bin_playing")),binTitle(),{pause:function(){binStop(false,true);},stop:function(){binStop(false,false);},play:function(){if(!bin.playing)binStart();}},"bin");
     var ti=ctx.currentTime;
     if(bin.atelier)atlToneStart(ti); else if(!NativeTone.start({voices:[{f:bin.f1,g:1,p:-1},{f:bin.f2,g:1,p:1}],master:binToneVol(),fadeMs:50},
         function(){ if(bin.playing){ binStop(true,true); binStart(); } })){
@@ -7267,10 +7352,12 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     $("ambTimerTxt").textContent=t("timer_label")+" · "+tm; $("ambTimer").setAttribute("data-active",bin.duration>0?"true":"false"); }
   function ambPick(a){ if(amb.sel===a)return; amb.sel=a; ambSave(); ambPaint();
     if(amb.on&&bin.playing){ binMusicStop(true); binMusicStart(); } }
-  function openAmb(){ binStop(true,false); amb.on=true; amb.bins=false; bin.manual=false; bin.track=null;
+  function openAmb(){ if(binLive()&&amb.on){ ambTexts(); show("amb"); $("ambPlay").focus({preventScroll:true}); return; }
+    binDrop(); bin.atelier=false; amb.on=true; amb.bins=false; bin.manual=false; bin.track=null;
     bin.f1=AMB_CARRIER-AMB_BEAT/2; bin.f2=AMB_CARRIER+AMB_BEAT/2; bin.duration=0; bin.remaining=0; bin.timerDone=false;
     ambTexts(); show("amb"); $("ambPlay").focus({preventScroll:true}); }
   function closeAmb(){ if($("binTimerDialog").open)$("binTimerDialog").close(); if($("ambInfoDlg").open)$("ambInfoDlg").close();
+    if(binLive()){ show("binInput"); $("ambOpen").focus({preventScroll:true}); return; }
     binStop(true,false); amb.on=false; bin.duration=0; bin.remaining=0; show("binInput"); $("ambOpen").focus({preventScroll:true}); }
   function ambInfo(){ if(!$("ambInfoDlg").open)$("ambInfoDlg").showModal(); $("ambInfoClose").focus(); }
   $("ambOpen").addEventListener("click",openAmb);
@@ -7326,8 +7413,10 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     binTimerUi();
   }
   function openBinPlayer(tr){
-    var changed=bin.track!==tr;
-    if(changed){binStop(true,false);bin.track=tr;bin.duration=0;bin.remaining=0;bin.timerDone=false;}
+    var changed=bin.track!==tr||amb.on||bin.manual||bin.atelier||(binCatI&&binCatI!==bin.intent);
+    if(changed){binDrop(); amb.on=false; bin.manual=false; bin.atelier=false; $("binPlay").disabled=false;
+      var ip=binCatI||bin.intent||BIN_INTENTS[0]; bin.intent=ip; bin.f1=108-ip.beat/2; bin.f2=108+ip.beat/2;
+      bin.track=tr;bin.duration=0;bin.remaining=0;bin.timerDone=false;}
     $("binPlayerSlot").appendChild($("binSessionPanel"));
     binUpdateUi();show("binPlayer");
     $("binPlay").focus({preventScroll:true});
@@ -7335,7 +7424,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   }
   function closeBinPlayer(){
     if($("binTimerDialog").open)$("binTimerDialog").close();
-    binStop(true,false);
+    if(!binLive())binStop(true,false);
     show("binCat");
     var b=$("binTracks").querySelector('[data-track="'+(bin.track?bin.track.id:"")+'"]');
     if(b)b.focus({preventScroll:true});
@@ -7419,10 +7508,12 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     if(curView==="binManual")binManFill();
   }
   function openBinManual(){
-    binStop(true,false); bin.manual=true; bin.duration=0; bin.remaining=0; bin.timerDone=false;
+    if(binLive()&&bin.manual&&!amb.on&&!bin.atelier){ $("binManSlot").appendChild($("binSessionPanel")); binUpdateUi(); show("binManual"); return; }
+    binDrop(); if(typeof amb!=="undefined")amb.on=false; bin.atelier=false; bin.manual=true; bin.duration=0; bin.remaining=0; bin.timerDone=false;
     $("binManSlot").appendChild($("binSessionPanel")); binManFill(); binUpdateUi(); show("binManual");
   }
   function closeBinManual(){
+    if(binLive()){ show("binInput"); return; }
     binStop(true,false); bin.manual=false; $("binPlay").disabled=false;
     var p=bin.intent||BIN_INTENTS[0]; bin.f1=108-p.beat/2; bin.f2=108+p.beat/2;
     binManCard(); binUpdateUi(); show("binInput");
@@ -7593,13 +7684,14 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
 
   /* --- Ouvrir / fermer --- */
   function openAtelier(s,play,name){
-    binStop(true,false); if(typeof amb!=="undefined")amb.on=false; bin.manual=false; bin.atelier=true;
+    if(!s&&binLive()&&bin.atelier){ $("atlSlot").appendChild($("binSessionPanel")); binUpdateUi(); show("binAtelier"); return; }
+    binDrop(); if(typeof amb!=="undefined")amb.on=false; bin.manual=false; bin.atelier=true;
     if(s)atl=atlClean(s); atlCurName=name?atlNameRaw(name):""; $("atlName").value=atlCurName;
     bin.track=atl.music!=="none"?atlTrack(atl.music):null; bin.duration=atl.dur; bin.remaining=atl.dur*60; bin.timerDone=false; bin.startedAt=Date.now();
     $("binPlay").disabled=false; $("atlSlot").appendChild($("binSessionPanel")); atlSaveLast(); atlPaint(true); binUpdateUi(); show("binAtelier");
     $("atlBody").scrollTop=0;
     if(play)startWhenReady(function(){ if(curView==="binAtelier"&&!bin.playing)binStart(); }); }
-  function closeAtelier(){ if($("binTimerDialog").open)$("binTimerDialog").close();
+  function closeAtelier(){ if($("binTimerDialog").open)$("binTimerDialog").close(); if(binLive()){ show("binInput"); return; }
     binStop(true,false); bin.atelier=false; bin.track=null; bin.duration=0; bin.remaining=0; bin.timerDone=false;
     var p=bin.intent||BIN_INTENTS[0]; bin.f1=108-p.beat/2; bin.f2=108+p.beat/2;
     binUpdateUi(); renderBinPresets(); show("binInput"); }
@@ -8228,9 +8320,9 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   function medSetCover(img,s){img.setAttribute("src","app-images/"+(curTheme()==="light"?s.light:s.cover));img.setAttribute("data-dark",s.cover);img.setAttribute("data-light",s.light);}
   function medUpdateDock(){var s=medSelected();$("medDockTitle").textContent=t(s.key);$("medDockSub").textContent=t("med_moment");medSetCover($("medDockImg"),s);$("medDockVol").value=(SysVol.on()&&SysVol.get()!==null)?Math.round(SysVol.get()*100):(med.vol[s.id]===undefined?s.vol:med.vol[s.id]);$("medMainPlay").textContent=medIsOn(s)?"❚❚":"▶";$("medMainPlay").setAttribute("aria-label",medIsOn(s)?t("pause"):t("play").replace(/^[▶■]\s*/,""));$("medDockTop").setAttribute("aria-label",t(s.key));$("medRepeat").setAttribute("aria-pressed",med.repeat?"true":"false");medFullSync();}
   function medStopCurrent(){med.paused=false;var el=med.el;med.el=null;if(el){try{el.onended=null;el.ontimeupdate=null;el.onerror=null;el.onloadedmetadata=null;el.ondurationchange=null;el.onplaying=null;el.pause();}catch(e){}}var prev=med.playingId;med.playingId=null;if(prev){var b=$("medPlay_"+prev);if(b)b.textContent="▶";var c=$("medCard_"+prev);if(c)c.classList.remove("playing");}medProgSet(0,medSelected().dur);medUpdateDock();naSweep();ST.stop();}
-  function medPlay(s){if(medLocked(s)){medPlusMsg(s);return;}medStopCurrent();medTimerRearm();med.selectedId=s.id;unlockAudio();ST.play("music",s.id);NA.start(t(s.key),nativeText("notification_music",t("home_med")),{pause:function(){medQClear();medStopCurrent();},stop:function(){medQClear();medStopCurrent();},play:function(){if(med.paused)medResume();else if(!med.playingId)medPlay(s);},next:function(){medNavGo(1);},previous:function(){medNavGo(-1);}});var el=med.pool||(med.pool=new Audio()),myseq=++med.seq,wantSrc=medUrl(medBase(s)),wantDur=s.dur>0?s.dur:0;el.src=wantSrc;el.loop=med.repeat&&!med.q.on;el.volume=Math.max(0,Math.min(1,(med.vol[s.id]===undefined?s.vol:med.vol[s.id])/100));el.preload="auto";function fresh(){var cs=el.currentSrc||"";return cs===wantSrc||cs.slice(-wantSrc.length)===wantSrc;}function push(){medTimerTick();if(myseq!==med.seq||!fresh())return;if(med.seekTo&&el.readyState>=1){var sk=med.seekTo;med.seekTo=null;if(sk.id===s.id){try{el.currentTime=sk.t;}catch(e){}}}var d=wantDur||el.duration;if(!isFinite(d)||d<=0)return;medProgSet(el.currentTime,d);}el.onloadedmetadata=push;el.ondurationchange=push;el.ontimeupdate=push;el.onended=function(){if(myseq!==med.seq)return;medStopCurrent();medQNext();};var hqFb=false;el.onerror=function(){if(myseq!==med.seq)return;if(hqFb&&!el.error)return;if(/\.flac$/.test(wantSrc)){hqFb=true;wantSrc=hqStd(wantSrc);el.src=wantSrc;var rf=el.play();if(rf&&rf.catch)rf.catch(function(){if(myseq===med.seq&&el.onerror)el.onerror();});return;}flashMsg(t("mix_err"));medQClear();medStopCurrent();};var slow=setTimeout(function(){if(myseq===med.seq&&med.el===el&&el.paused)flashMsg(t("mix_loading"));},500);el.onplaying=function(){clearTimeout(slow);};med.el=el;med.playingId=s.id;var p=el.play();if(p&&p.catch)p.catch(function(){if(myseq===med.seq&&el.onerror)el.onerror();});medRender();medUpdateDock();}
+  function medPlay(s){if(medLocked(s)){medPlusMsg(s);return;}soundYield("med");medStopCurrent();medTimerRearm();med.selectedId=s.id;unlockAudio();ST.play("music",s.id);NA.start(t(s.key),nativeText("notification_music",t("home_med")),{pause:function(){medQClear();medStopCurrent();},stop:function(){medQClear();medStopCurrent();},play:function(){if(med.paused)medResume();else if(!med.playingId)medPlay(s);},next:function(){medNavGo(1);},previous:function(){medNavGo(-1);}},"med");var el=med.pool||(med.pool=new Audio()),myseq=++med.seq,wantSrc=medUrl(medBase(s)),wantDur=s.dur>0?s.dur:0;el.src=wantSrc;el.loop=med.repeat&&!med.q.on;el.volume=Math.max(0,Math.min(1,(med.vol[s.id]===undefined?s.vol:med.vol[s.id])/100));el.preload="auto";function fresh(){var cs=el.currentSrc||"";return cs===wantSrc||cs.slice(-wantSrc.length)===wantSrc;}function push(){medTimerTick();if(myseq!==med.seq||!fresh())return;if(med.seekTo&&el.readyState>=1){var sk=med.seekTo;med.seekTo=null;if(sk.id===s.id){try{el.currentTime=sk.t;}catch(e){}}}var d=wantDur||el.duration;if(!isFinite(d)||d<=0)return;medProgSet(el.currentTime,d);}el.onloadedmetadata=push;el.ondurationchange=push;el.ontimeupdate=push;el.onended=function(){if(myseq!==med.seq)return;medStopCurrent();medQNext();};var hqFb=false;el.onerror=function(){if(myseq!==med.seq)return;if(hqFb&&!el.error)return;if(/\.flac$/.test(wantSrc)){hqFb=true;wantSrc=hqStd(wantSrc);el.src=wantSrc;var rf=el.play();if(rf&&rf.catch)rf.catch(function(){if(myseq===med.seq&&el.onerror)el.onerror();});return;}flashMsg(t("mix_err"));medQClear();medStopCurrent();};var slow=setTimeout(function(){if(myseq===med.seq&&med.el===el&&el.paused)flashMsg(t("mix_loading"));},500);el.onplaying=function(){clearTimeout(slow);};med.el=el;med.playingId=s.id;var p=el.play();if(p&&p.catch)p.catch(function(){if(myseq===med.seq&&el.onerror)el.onerror();});medRender();medUpdateDock();}
   function medPause(){if(!med.el||!med.playingId||med.paused)return;med.paused=true;try{med.el.pause();}catch(e){}ST.stop();medRender();medUpdateDock();}
-  function medResume(){if(!med.el||!med.playingId||!med.paused)return false;seqYield();med.paused=false;var p=med.el.play();if(p&&p.catch)p.catch(function(){med.paused=true;medRender();medUpdateDock();});ST.play("music",med.playingId);medRender();medUpdateDock();return true;}
+  function medResume(){if(!med.el||!med.playingId||!med.paused)return false;soundYield("med");med.paused=false;var p=med.el.play();if(p&&p.catch)p.catch(function(){med.paused=true;medRender();medUpdateDock();});ST.play("music",med.playingId);medRender();medUpdateDock();return true;}
   function medToggle(s){if(med.playingId===s.id){if(med.paused)medResume();else medPause();return;}if(medQJump(s))return;medQClear();medPlay(s);}
   function medNavGo(delta){var i=medTrack(med.playingId||med.selectedId);if(i<0)return;if(delta<0&&med.playingId&&medPos()>3){medPlay(MEDMUSIC[i]);return;}if(med.q.on&&med.q.order){var n=med.q.order.length,p=(med.q.idx+delta+n)%n;med.q.idx=p;medQLabel();medPlay(MEDMUSIC[med.q.order[p]]);return;}var n=MEDMUSIC.length,j=i;for(var g=0;g<n;g++){j=(j+delta+n)%n;if(!medLocked(MEDMUSIC[j]))break;}medPlay(MEDMUSIC[j]);}
   function medQLabel(){var ic=$("medPlayAllIco"),lb=$("medPlayAllLbl");if(!ic||!lb)return;var n=med.q.order?med.q.order.length:MEDMUSIC.length;if(med.q.on){ic.textContent="■";lb.textContent=t("stop").replace(/^[■▶]\s*/,"")+" · "+(med.q.idx+1)+"/"+n;}else{ic.textContent="▶";lb.textContent=t("geo_playall");}}
@@ -8343,7 +8435,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     $("musicStudioOpen").textContent=copy[1]+" ›";
   }
   var studioDialog=$("musicStudioDialog"), studioFrame=$("musicStudioFrame");
-  $("musicStudioOpen").addEventListener("click",function(){ seqYield();
+  $("musicStudioOpen").addEventListener("click",function(){ soundYield("");
     if(!atlPlusGate())return;
     medFullHide();medQClear();medStopCurrent();
     studioFrame.src="studio-musical-plus.html?lang="+encodeURIComponent(lang);
@@ -8355,7 +8447,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   });
   $("medThemeBtn").addEventListener("click",toggleTheme);
   Array.prototype.forEach.call($("medFilters").children,function(b){b.addEventListener("click",function(){med.filter=this.getAttribute("data-cat");Array.prototype.forEach.call($("medFilters").children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});medQClear();medRender();medQLabel();});});
-  $("medBack").addEventListener("click",function(){medFullHide();medQClear();medStopCurrent();show("home");});
+  $("medBack").addEventListener("click",function(){medFullHide();show("home");});
   SHUF.paint();medProgSet(0,medSelected().dur);medApplyLang();
 
   makeViz("viz",function(){return state.playing;});
