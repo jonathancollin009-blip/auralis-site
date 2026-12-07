@@ -59,7 +59,8 @@
   function t(k, n) { return T[lang()][k].replace("{n}", n); }
   function $(id) { return document.getElementById(id); }
   var suite = new URLSearchParams(location.search).get("suite") || "compte";
-  var plan = new URLSearchParams(location.search).get("plan") === "famille" ? "famille" : "individuel";
+  var askPlan = new URLSearchParams(location.search).get("plan");
+  var plan = ["famille", "plus", "plusfamille"].indexOf(askPlan) >= 0 ? askPlan : "individuel";
   var email = "";
 
   function post(path, body) {
@@ -75,7 +76,7 @@
         .catch(function () { location.href = "/compte"; });
       return;
     }
-    location.href = plan === "famille" ? "/compte?plan=famille" : "/compte";
+    location.href = plan !== "individuel" ? "/compte?plan=" + plan : "/compte";
   }
 
   // Deja connecte sur cet appareil : on saute l'etape.

@@ -4570,7 +4570,12 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   var PRO=(function(){
     var KEY="auralis_pro_preview", PK="auralis_plus_v1";
     function get(){ try{ return localStorage.getItem(KEY)==="1"||localStorage.getItem(PK)==="1"; }catch(e){ return false; } }
-    return { has:get,
+    /* AURALIS_WEB_PLUS_V1 (2026-12-07) : Plus vient aussi d un forfait web Plus
+       (aura-lis.ca, Stripe) : sur le site par /api/web/me (auralis_webplus_v1),
+       dans l app installee par la connexion courriel (WEBSUB). */
+    function web(){ try{ if(localStorage.getItem("auralis_webplus_v1")==="1")return true; }catch(e){}
+      return typeof WEBSUB!=="undefined"&&!!WEBSUB&&WEBSUB.plus(); }
+    return { has:function(){ return get()||web(); },
       /* Statut natif recu : seul un booleen plus fait foi (un achat annule ou
          un rejet ne dit rien sur Plus). Rend true si l etat a change. */
       sync:function(st){ if(!st||typeof st.plus!=="boolean")return false;
@@ -4745,17 +4750,18 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     return {
       has:function(){ return !!get(); },
       granted:granted,
+      plus:function(){ var v=get(); return !!(v&&v.plus&&granted()); },
       email:function(){ var v=get(); return v?v.email||"":""; },
       code:function(email){ return req("POST","code",{email:email,lang:mailLang()}); },
       verify:function(email,code){ return req("POST","verify",{email:email,code:code}).then(function(r){
-        if(r.status===200&&r.data.token)set({token:r.data.token,email:r.data.email||email,until:(+r.data.until||0)*1000,plan:r.data.plan||""});
+        if(r.status===200&&r.data.token){ set({token:r.data.token,email:r.data.email||email,until:(+r.data.until||0)*1000,plan:r.data.plan||"",plus:!!r.data.plus}); if(r.data.plus)webPlusChanged(); }
         return r; }); },
       /* Vrai si l acces est ouvert. Sans reseau (ou serveur en panne), on garde
          la date connue ; 401 = session fermee (deconnexion, appareil en trop). */
       refresh:function(){ var v=get(); if(!v)return Promise.resolve(false);
         return req("GET","status",null,v.token).then(function(r){
           if(r.status===401){ set(null); return false; }
-          if(r.status===200){ v.until=r.data.access?(+r.data.until||0)*1000:0; if(r.data.email)v.email=r.data.email; if(r.data.plan)v.plan=r.data.plan; set(v); }
+          if(r.status===200){ var wp=!!v.plus; v.until=r.data.access?(+r.data.until||0)*1000:0; if(r.data.email)v.email=r.data.email; if(r.data.plan)v.plan=r.data.plan; if(typeof r.data.plus==="boolean")v.plus=r.data.plus; set(v); if(!!v.plus!==wp)webPlusChanged(); }
           return granted(); }, function(){ return granted(); }); },
       logout:function(){ var v=get(); set(null); if(v)req("POST","logout",{},v.token).catch(function(){}); }
     };
@@ -5520,13 +5526,30 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
      (state.cur.f) n'est jamais modifiee ; ce qui joue est curHz(). */
 /* AURALIS_PLUS_PAGE_V1 (2026-11-30) : Auralis Plus est lance dans l app
      installee (produits Play Billing / StoreKit). Sur le web (aura-lis.ca/app),
-     pas d achat possible : rien ne change. */
+     les forfaits web Plus ouvrent Plus (voir AURALIS_WEB_PLUS_V1). */
   var PLUS_LIVE=NativeStore.on(); /* rangee grisee + badge pour les non-abonnes */
   var OCT_FLOOR=39, OCT_MAX=3;
   function curHz(){ var m=state.cur; if(!m)return 0; return m.manual?m.f:m.f*Math.pow(2,state.oct||0); }
   function octOk(k){ var m=state.cur; if(!m||m.manual||Math.abs(k)>OCT_MAX)return false;
     if(k<0&&m.c==="Chakras")return false; return m.f*Math.pow(2,k)>=OCT_FLOOR; }
-  function plusUpsell(){ if(typeof openPlusPage==="function")openPlusPage("badge"); }
+  function plusUpsell(){ if(WEB_SITE){ window.open("/compte?plan=plus","_blank"); return; }
+    if(typeof openPlusPage==="function")openPlusPage("badge"); }
+  /* AURALIS_WEB_PLUS_V1 (2026-12-07) : version web (aura-lis.ca/app). Les
+     forfaits Plus et Plus Famille ouvrent Auralis Plus ; les autres abonnes
+     voient les badges PLUS, qui menent a « Mon compte » (passage a Plus au
+     prorata dans le portail Stripe). Aucun lien d achat dans l app installee. */
+  var WEB_SITE=/(^|\.)aura-lis\.ca$/.test(location.hostname)&&location.protocol==="https:"&&!NativeStore.on();
+  /* Badges PLUS seulement quand les forfaits Plus web sont en vente (tarifs Stripe configures). */
+  function webSaleCached(){ try{ return localStorage.getItem("auralis_websale_v1")==="1"; }catch(e){ return false; } }
+  if(WEB_SITE)PLUS_LIVE=webSaleCached();
+  function webPlusChanged(){ setTimeout(function(){ try{ if(typeof plusChanged==="function")plusChanged(); }catch(e){}
+    try{ applyLang(); }catch(e){} try{ medRender(); }catch(e){} },0); }
+  if(WEB_SITE)fetch("/api/web/me",{cache:"no-store",credentials:"same-origin"}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+    if(!d)return; var was=PRO.has(), wasLive=PLUS_LIVE;
+    try{ if(d.plus)localStorage.setItem("auralis_webplus_v1","1"); else localStorage.removeItem("auralis_webplus_v1");
+      if(d.plus_sale)localStorage.setItem("auralis_websale_v1","1"); else localStorage.removeItem("auralis_websale_v1"); }catch(e){}
+    PLUS_LIVE=!!d.plus_sale;
+    if(PRO.has()!==was||PLUS_LIVE!==wasLive)webPlusChanged(); }).catch(function(){});
   function octLabel(k){ if(!k)return t("oct_base"); var s=k>0?"+":"\u2212";
     return t(Math.abs(k)===1?"oct_shift1":"oct_shiftn").replace("{s}",s).replace("{n}",Math.abs(k)); }
   function octRender(){ var m=state.cur, row=$("pOct"); if(!row)return;

@@ -40,3 +40,5 @@
 .acct .plan-price small { font-size: .85rem; font-weight: 400; color: var(--text-dim); }
 .acct .plan-dev { font-size: .9rem; color: var(--text-dim); }
 .acct .hide { display: none; }
+.acct .plan.plus .plan-name { color: #e9c96a; }
+.acct .plus-what { font-size: .9rem; margin: 0 0 8px; }

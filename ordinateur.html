@@ -29,6 +29,11 @@
   .web-plans { display:grid; grid-template-columns:repeat(2, minmax(0, 320px)); gap:20px; justify-content:center; margin-top:28px; }
   .web-plans .card { display:flex; flex-direction:column; gap:10px; text-align:center; padding:28px 22px; }
   .web-plans .card.pop { border-color:var(--cyan); }
+  .web-plans .card.plus { border-color:rgba(233,201,106,.55); }
+  .web-plans .card.plus h3 { color:#e9c96a; }
+  .web-plus-what { max-width:760px; margin:26px auto 0; text-align:center; color:var(--text-dim); line-height:1.7; }
+  .web-plus-offre[hidden] { display:none !important; }
+  .web-plus-what b { color:#e9c96a; font-weight:600; }
   .web-plans h3 { font-size:1.25rem; }
   .web-plans .web-price { font-size:2rem; color:#e9c96a; }
   .web-plans ul { list-style:none; color:var(--text-dim); margin:4px 0 12px; line-height:1.8; }
@@ -97,8 +102,8 @@
 </header>
 
 <section class="section" id="forfaits">
-  <h2 data-fr="Deux forfaits" data-es="Dos planes" data-en="Two plans">Deux forfaits</h2>
-  <p class="section-intro" data-fr="Le même contenu complet. Seul le nombre d'appareils connectés change." data-es="El mismo contenido completo. Solo cambia el número de dispositivos conectados." data-en="The same full content. Only the number of signed-in devices changes.">Le même contenu complet. Seul le nombre d'appareils connectés change.</p>
+  <h2 data-fr="Nos forfaits" data-es="Nuestros planes" data-en="Our plans">Nos forfaits</h2>
+  <p class="section-intro" data-fr="Toute l'application Auralis, sur 2 ou 4 appareils." data-es="Toda la aplicación Auralis, en 2 o 4 dispositivos." data-en="The full Auralis app, on 2 or 4 devices.">Toute l'application Auralis, sur 2 ou 4 appareils.</p>
   <div class="web-plans">
     <div class="card">
       <h3 data-fr="Individuel" data-es="Individual" data-en="Individual">Individuel</h3>
@@ -118,7 +123,28 @@
       </ul>
       <a href="/connexion?suite=achat&amp;plan=famille" class="btn btn-primary btn-lg" data-fr="Choisir Famille" data-es="Elegir Familia" data-en="Choose Family">Choisir Famille</a>
     </div>
+    <div class="card plus web-plus-offre" hidden>
+      <h3>Plus</h3>
+      <p class="web-price">49,99&nbsp;$ <small data-fr="/ an" data-es="/ año" data-en="/ year">/ an</small></p>
+      <ul>
+        <li data-fr="2 appareils en même temps" data-es="2 dispositivos a la vez" data-en="2 devices at once">2 appareils en même temps</li>
+        <li data-fr="Tout le contenu d'Auralis" data-es="Todo el contenido de Auralis" data-en="All Auralis content">Tout le contenu d'Auralis</li>
+        <li data-fr="Auralis Plus inclus" data-es="Auralis Plus incluido" data-en="Auralis Plus included">Auralis Plus inclus</li>
+      </ul>
+      <a href="/connexion?suite=achat&amp;plan=plus" class="btn btn-ghost btn-lg" data-fr="Choisir Plus" data-es="Elegir Plus" data-en="Choose Plus">Choisir Plus</a>
+    </div>
+    <div class="card plus web-plus-offre" hidden>
+      <h3 data-fr="Plus Famille" data-es="Plus Familia" data-en="Plus Family">Plus Famille</h3>
+      <p class="web-price">59,99&nbsp;$ <small data-fr="/ an" data-es="/ año" data-en="/ year">/ an</small></p>
+      <ul>
+        <li data-fr="4 appareils en même temps" data-es="4 dispositivos a la vez" data-en="4 devices at once">4 appareils en même temps</li>
+        <li data-fr="Tout le contenu d'Auralis" data-es="Todo el contenido de Auralis" data-en="All Auralis content">Tout le contenu d'Auralis</li>
+        <li data-fr="Auralis Plus inclus" data-es="Auralis Plus incluido" data-en="Auralis Plus included">Auralis Plus inclus</li>
+      </ul>
+      <a href="/connexion?suite=achat&amp;plan=plusfamille" class="btn btn-ghost btn-lg" data-fr="Choisir Plus Famille" data-es="Elegir Plus Familia" data-en="Choose Plus Family">Choisir Plus Famille</a>
+    </div>
   </div>
+  <p class="web-plus-what web-plus-offre" hidden data-fr="&lt;b&gt;Auralis Plus&lt;/b&gt; : explorateur d'octaves, atelier de séance binaurale (rampes, sons isochrones, préréglages), studio musical, 50 favoris de 15 étapes et nouvelles musiques en primeur. Déjà abonné ? Passez à Plus depuis « Mon compte » : vous ne payez que la différence pour le temps qui reste." data-es="&lt;b&gt;Auralis Plus&lt;/b&gt;: explorador de octavas, taller de sesión binaural (rampas, tonos isocrónicos, preajustes), estudio musical, 50 favoritos de 15 pasos y nuevas músicas en primicia. ¿Ya está suscrito? Pase a Plus desde «Mi cuenta»: solo paga la diferencia por el tiempo que queda." data-en="&lt;b&gt;Auralis Plus&lt;/b&gt;: octave explorer, binaural session workshop (ramps, isochronic tones, presets), music studio, 50 favorites of 15 steps and new music in early access. Already subscribed? Upgrade to Plus from “My account”: you only pay the difference for the time left."><b>Auralis Plus</b> : explorateur d'octaves, atelier de séance binaurale (rampes, sons isochrones, préréglages), studio musical, 50 favoris de 15 étapes et nouvelles musiques en primeur. Déjà abonné ? Passez à Plus depuis « Mon compte » : vous ne payez que la différence pour le temps qui reste.</p>
   <p class="section-intro" style="margin-top:22px" data-fr="Taxes en sus. Renouvellement automatique chaque année, annulable en tout temps." data-es="Impuestos aparte. Renovación automática cada año, cancelable en cualquier momento." data-en="Plus taxes. Renews automatically every year, cancel anytime.">Taxes en sus. Renouvellement automatique chaque année, annulable en tout temps.</p>
 </section>
 
@@ -208,5 +234,7 @@
 <a href="confidentialite.html" data-fr="Politique de confidentialité" data-es="Política de privacidad" data-en="Privacy policy">Politique de confidentialité</a> · <a href="conditions.html" data-fr="Conditions d'utilisation" data-es="Condiciones de uso" data-en="Terms of use">Conditions d'utilisation</a></p>
 
 <script src="js/main.js"></script>
+<script>/* Forfaits Plus affiches seulement quand leurs tarifs Stripe sont configures. */
+fetch("/api/web/offres",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.plus)document.querySelectorAll(".web-plus-offre").forEach(function(e){e.hidden=false;});}).catch(function(){});</script>
 </body>
 </html>

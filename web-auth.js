@@ -14,8 +14,14 @@
  *
  * Secrets (npx wrangler secret put ...) : STRIPE_SECRET_KEY,
  * STRIPE_WEBHOOK_SECRET, RESEND_API_KEY. Variables (wrangler.jsonc) :
- * WEB_GATE, STRIPE_PRICE_ID (Individuel), STRIPE_PRICE_ID_FAMILLE, STRIPE_TAX,
- * MAIL_FROM.
+ * WEB_GATE, STRIPE_PRICE_ID (Individuel), STRIPE_PRICE_ID_FAMILLE,
+ * STRIPE_PRICE_ID_PLUS, STRIPE_PRICE_ID_PLUS_FAMILLE, STRIPE_TAX, MAIL_FROM.
+ * - Forfaits (2026-12-07) : Individuel 29,99 $, Famille 39,99 $, Plus 49,99 $,
+ *   Plus Famille 59,99 $ (annuels). Le tarif de l'abonnement donne le nombre
+ *   d'appareils (users.max_devices) et Auralis Plus (users.plus). Un acces
+ *   offert inclut Plus si users.comp_plus = 1. Passage d'un forfait a l'autre :
+ *   portail Stripe, au prorata (on ne paie que la difference pour le temps
+ *   qui reste).
  * En local, DEV_LOG_CODES = "1" ecrit le code dans la console au lieu de
  * l'envoyer (aucun courriel ne part sans RESEND_API_KEY).
  */
@@ -100,10 +106,43 @@ function trimSessions(env, email, limit) {
   ).bind(email, email, limit);
 }
 
+function paidAccess(u, t) {
+  return ACCESS_STATUSES.includes(u.sub_status) && !!u.period_end && u.period_end + GRACE > t;
+}
+
 export function hasAccess(u, t = now()) {
   if (!u) return false;
   if (u.comp_until && u.comp_until > t) return true;
-  return ACCESS_STATUSES.includes(u.sub_status) && !!u.period_end && u.period_end + GRACE > t;
+  return paidAccess(u, t);
+}
+
+/* Auralis Plus : abonnement paye a un tarif Plus, ou acces offert avec Plus. */
+export function hasPlus(u, t = now()) {
+  if (!u) return false;
+  if (u.comp_until && u.comp_until > t && u.comp_plus) return true;
+  return !!u.plus && paidAccess(u, t);
+}
+
+/* Tarif Stripe -> forfait. Un tarif inconnu vaut Individuel (2 appareils). */
+function planOfPrice(env, priceId) {
+  const P = [
+    [env.STRIPE_PRICE_ID_FAMILLE, "famille", MAX_DEVICES_FAMILLE, 0],
+    [env.STRIPE_PRICE_ID_PLUS, "plus", null, 1],
+    [env.STRIPE_PRICE_ID_PLUS_FAMILLE, "plusfamille", MAX_DEVICES_FAMILLE, 1],
+  ];
+  for (const [id, name, devices, plus] of P) if (id && priceId === id) return { name, devices, plus };
+  return { name: "individuel", devices: null, plus: 0 };
+}
+
+/* Forfait demande a la caisse -> tarif Stripe (null si non configure). */
+// Les forfaits Plus ne sont proposes qu'une fois leurs 2 tarifs Stripe configures.
+export function plusOnSale(env) {
+  return !!(env.STRIPE_PRICE_ID_PLUS && env.STRIPE_PRICE_ID_PLUS_FAMILLE);
+}
+
+function priceOfPlan(env, plan) {
+  return { individuel: env.STRIPE_PRICE_ID, famille: env.STRIPE_PRICE_ID_FAMILLE,
+    plus: env.STRIPE_PRICE_ID_PLUS, plusfamille: env.STRIPE_PRICE_ID_PLUS_FAMILLE }[plan] || null;
 }
 
 /* Session courante (ou null). Prolonge last_seen au plus une fois par jour
@@ -249,6 +288,9 @@ async function handleMe(request, env) {
     devices: dev.results.map((d) => ({ device: d.device, last_seen: d.last_seen, current: d.token_hash === s.token_hash })),
     max_devices: deviceLimit(s),
     plan: planOf(s),
+    plus: hasPlus(s),
+    plus_paid: !!s.plus,
+    plus_sale: plusOnSale(env),
   });
 }
 
@@ -289,8 +331,12 @@ export function accessUntil(u, t = now()) {
   return Math.max(u.comp_until || 0, paid);
 }
 
+/* individuel | famille | plus | plusfamille (Plus = abonnement Plus ou acces
+   offert avec Plus). */
 function planOf(u) {
-  return u && u.max_devices === MAX_DEVICES_FAMILLE ? "famille" : "individuel";
+  const fam = !!u && u.max_devices === MAX_DEVICES_FAMILLE;
+  if (hasPlus(u)) return fam ? "plusfamille" : "plus";
+  return fam ? "famille" : "individuel";
 }
 
 async function handleAppVerify(request, env) {
@@ -312,13 +358,13 @@ async function handleAppVerify(request, env) {
       .bind(await sha256(tok), email, device, t, t),
     trimSessions(env, email, deviceLimit(u)),
   ]);
-  return json({ ok: true, token: tok, email, until: accessUntil(u), plan: planOf(u) });
+  return json({ ok: true, token: tok, email, until: accessUntil(u), plan: planOf(u), plus: hasPlus(u) });
 }
 
 async function handleAppStatus(request, env) {
   const s = await sessionByToken(env, bearer(request));
   if (!s) return json({ error: "auth" }, 401);
-  return json({ email: s.email, access: hasAccess(s), until: accessUntil(s), plan: planOf(s) });
+  return json({ email: s.email, access: hasAccess(s), until: accessUntil(s), plan: planOf(s), plus: hasPlus(s) });
 }
 
 async function handleAppLogout(request, env) {
@@ -409,8 +455,9 @@ async function handleCheckout(request, env) {
   if (!s) return json({ error: "auth" }, 401);
   if (hasAccess(s) && !s.comp_until) return json({ error: "already" }, 409);
   const body = (await readJson(request)) || {};
-  const famille = body.plan === "famille";
-  if (famille && !env.STRIPE_PRICE_ID_FAMILLE) return json({ error: "plan" }, 400);
+  const plan = ["famille", "plus", "plusfamille"].includes(body.plan) ? body.plan : "individuel";
+  const price = priceOfPlan(env, plan);
+  if (!price) return json({ error: "plan" }, 400);
   let customer = s.stripe_customer;
   if (!customer) {
     customer = (await stripe(env, "POST", "customers", { email: s.email, "metadata[source]": "auralis-web" })).id;
@@ -420,7 +467,7 @@ async function handleCheckout(request, env) {
   const p = {
     mode: "subscription",
     customer,
-    "line_items[0][price]": famille ? env.STRIPE_PRICE_ID_FAMILLE : env.STRIPE_PRICE_ID,
+    "line_items[0][price]": price,
     "line_items[0][quantity]": "1",
     success_url: origin + "/compte?paye=1",
     cancel_url: origin + "/compte",
@@ -461,13 +508,13 @@ async function syncSubscription(env, subId) {
   const periodEnd = sub.current_period_end || (item && item.current_period_end) || null;
   const cancelAtEnd = sub.cancel_at_period_end || !!sub.cancel_at;
   const priceId = item && item.price && item.price.id;
-  const famille = !!env.STRIPE_PRICE_ID_FAMILLE && priceId === env.STRIPE_PRICE_ID_FAMILLE;
+  const plan = planOfPrice(env, priceId);
   const r = await env.DB.prepare(
-    "UPDATE users SET sub_status = ?, period_end = ?, cancel_at_end = ?, max_devices = ? WHERE stripe_customer = ?"
-  ).bind(sub.status, periodEnd, cancelAtEnd ? 1 : 0, famille ? MAX_DEVICES_FAMILLE : null, sub.customer).run();
+    "UPDATE users SET sub_status = ?, period_end = ?, cancel_at_end = ?, max_devices = ?, plus = ? WHERE stripe_customer = ?"
+  ).bind(sub.status, periodEnd, cancelAtEnd ? 1 : 0, plan.devices, plan.plus, sub.customer).run();
   if (!r.meta.changes) { console.log("[auralis-web] abonnement sans client connu", sub.id, sub.customer); return; }
-  // Retour au forfait Individuel : deconnecte les appareils en trop.
-  if (!famille) {
+  // Retour a un forfait 2 appareils : deconnecte les appareils en trop.
+  if (!plan.devices) {
     const u = await env.DB.prepare("SELECT email FROM users WHERE stripe_customer = ?").bind(sub.customer).first();
     if (u) await trimSessions(env, u.email, MAX_DEVICES).run();
   }
@@ -539,6 +586,7 @@ export async function handleWeb(request, env) {
       if (p === "/api/web/favoris") return await handleFavPut(request, env);
     }
     if (request.method === "GET" && p === "/api/web/me") return await handleMe(request, env);
+    if (request.method === "GET" && p === "/api/web/offres") return json({ plus: plusOnSale(env) });
     if (request.method === "GET" && p === "/api/web/favoris") return await handleFavGet(request, env);
   } catch (e) {
     console.log("[auralis-web] erreur", p, e && e.message);
