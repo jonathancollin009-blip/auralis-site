@@ -2491,7 +2491,7 @@ setTimeout(function(){ var h=document.getElementById("vHome"); if(h)h.setAttribu
           <div class="mpulsehead"><div class="mpulsecopy"><b id="mPulseT">—</b><span id="mPulseD">—</span></div><div class="ambswitchwrap"><button type="button" class="ambswitch" id="mPulseSw" role="switch" aria-checked="false" aria-labelledby="mPulseT"><span></span></button><small id="mPulseState">—</small></div></div>
           <div class="mpulsebody" id="mPulseBody" hidden>
             <div class="mpulserow"><span class="label" id="mBpmLabel">—</span><span class="mpulsebpm"><button type="button" id="mBpmDown">−1</button><output id="mBpmVal" aria-live="polite">60</output><button type="button" id="mBpmUp">+1</button></span></div>
-            <input type="range" id="mBpm" min="30" max="180" step="1" value="60">
+            <input type="range" id="mBpm" min="2" max="180" step="1" value="60">
           </div>
         </div>
         <button class="manualbtn" id="mFavBtn" type="button"></button>
@@ -5460,13 +5460,13 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   document.addEventListener("visibilitychange",function(){ if(!document.hidden&&state.playing&&tHandle){ tTick(); tSyncNative(); } });
 
   var sMaster=null,sOscs=[],sTrem=null;
-  /* AURALIS_MANUAL_PULSE_V1 : la frequence manuelle peut battre a un rythme en
+  /* AURALIS_MANUAL_PULSE_V1 : la frequence manuelle peut battre a un rythme (2-180) en
      BPM, en vague douce 30 % -> 100 % (comme 432 Hz pulse). Une forme « nette »
      (son allume/eteint) a ete essayee puis retiree le 2026-12-03 : desagreable.
      Le natif (iOS + Android) recoit le meme tremolo que l ecran Pulsation. */
   var mpulse={on:false,bpm:60};
   try{ var _mp=JSON.parse(localStorage.getItem("auralis_mpulse_v1")||"{}")||{};
-    mpulse.on=!!_mp.on; if(+_mp.bpm>=30&&+_mp.bpm<=180)mpulse.bpm=Math.round(+_mp.bpm); }catch(e){}
+    mpulse.on=!!_mp.on; if(+_mp.bpm>=2&&+_mp.bpm<=180)mpulse.bpm=Math.round(+_mp.bpm); }catch(e){}
   function mpulseSave(){ try{ localStorage.setItem("auralis_mpulse_v1",JSON.stringify(mpulse)); }catch(e){} }
   function mpulseActive(){ return !!(state.cur&&state.cur.manual&&mpulse.on); }
   /* base + depth * sin : 0,30 -> 1. Eteint : 1 constant. */
@@ -5489,7 +5489,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     $("mBpmDown").setAttribute("aria-label","−1 "+mpulseUnit()); $("mBpmUp").setAttribute("aria-label","+1 "+mpulseUnit());
     var v=$("vPlay"); v.classList.toggle("mpulsing",mpulseActive());
     v.style.setProperty("--mpulse-dur",(60/mpulse.bpm).toFixed(3)+"s"); }
-  function mpulseSet(ch){ for(var k in ch)mpulse[k]=ch[k]; mpulse.bpm=Math.max(30,Math.min(180,Math.round(mpulse.bpm))); mpulseSave(); mpulseRender(); mpulseApply(); }
+  function mpulseSet(ch){ for(var k in ch)mpulse[k]=ch[k]; mpulse.bpm=Math.max(2,Math.min(180,Math.round(mpulse.bpm))); mpulseSave(); mpulseRender(); mpulseApply(); }
   $("mPulseSw").addEventListener("click",function(){ mpulseSet({on:!mpulse.on}); });
   $("mBpm").addEventListener("input",function(){ mpulseSet({bpm:parseInt(this.value,10)}); });
   $("mBpmDown").addEventListener("click",function(){ mpulseSet({bpm:mpulse.bpm-1}); });
