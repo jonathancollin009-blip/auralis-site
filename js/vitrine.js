@@ -13,7 +13,13 @@
     }
   });
   const languages = document.querySelectorAll('[data-lang]');
+  const appPreview = document.getElementById('app-preview');
   function syncLanguage() {
+    if (appPreview) {
+      const lang = document.documentElement.lang;
+      appPreview.src = '/images/ecoutes-app-' + lang + '.webp';
+      appPreview.alt = appPreview.getAttribute('data-alt-' + lang);
+    }
     for (const button of languages) {
       button.setAttribute('aria-pressed', String(button.dataset.lang === document.documentElement.lang));
     }
