@@ -5440,7 +5440,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   Array.prototype.forEach.call(document.querySelectorAll(".fine button"),function(b){ b.addEventListener("click",function(){ if(state.cur&&state.cur.manual)setManual(state.cur.f+parseFloat(b.getAttribute("data-d"))); }); });
 
   $("vol").addEventListener("input",function(){ state.vol=parseInt(this.value,10)/100; $("volLbl").textContent=this.value; $("sVol").value=this.value; $("sVolLbl").textContent=this.value;
-    if(!NativeTone.update({master:state.vol,glideMs:20}) && sMaster && ctx)sMaster.gain.setTargetAtTime(state.playing?state.vol:0,ctx.currentTime,0.02); chakMusVol(); });
+    if(!(state.playing&&NativeTone.update({master:state.vol,glideMs:20})) && sMaster && ctx)sMaster.gain.setTargetAtTime(state.playing?state.vol:0,ctx.currentTime,0.02); chakMusVol(); });
 
   function playerMinuteUnit(){return (lang==="zh"||lang==="zht")?"分":lang==="lo"?"ນາທີ":lang==="hi"?"मि":"min";}
   var tEl=$("timer"),OPTS=[10,20,30,60],tHandle=null,tEnd=0;
@@ -5518,7 +5518,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
      est conditionnel, le nettoyage d etat ne l est pas. Sous synthese native
      sMaster reste null -- sans ca, l ancien retour anticipe sautait naSweep()
      et ST.stop() et laissait la notification systeme affichee. */
-  function stopSingle(immediate){ chakMusStop(immediate); clearInterval(tHandle);tHandle=null; NativeTone.stop({fadeMs:immediate?20:60});
+  function stopSingle(immediate){ chakMusStop(immediate); clearInterval(tHandle);tHandle=null; if(state.playing)NativeTone.stop({fadeMs:immediate?20:60});
     if(ctx&&sMaster){ var ti=ctx.currentTime,m=sMaster,os=sOscs; try{m.gain.cancelScheduledValues(ti);m.gain.setValueAtTime(m.gain.value,ti);m.gain.linearRampToValueAtTime(0.0001,ti+(immediate?0.01:0.05));}catch(e){}
       setTimeout(function(){os.forEach(function(o){try{o.stop();o.disconnect();}catch(e){}});try{m.disconnect();}catch(e){}},immediate?30:90); }
     sMaster=null;sOscs=[];sTrem=null;state.playing=false;setBtn(false); naSweep(); ST.stop(); if(state.timerMin&&$("tclock").textContent.indexOf(t("done"))<0)$("tclock").textContent=""; }
@@ -5776,7 +5776,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   /* Le retour ne coupe plus le son : le protocole continue, la barre du bas le suit. */
   $("sBack").addEventListener("click",function(){ show(returnTo); });
   $("sVol").addEventListener("input",function(){ state.vol=parseInt(this.value,10)/100; $("sVolLbl").textContent=this.value; $("vol").value=this.value; $("volLbl").textContent=this.value;
-    if(!NativeTone.update({master:state.vol,glideMs:20}) && seq.master && ctx)seq.master.gain.setTargetAtTime(seq.playing?state.vol:0,ctx.currentTime,0.02); chakMusVol(); });
+    if(!(seq.playing&&NativeTone.update({master:state.vol,glideMs:20})) && seq.master && ctx)seq.master.gain.setTargetAtTime(seq.playing?state.vol:0,ctx.currentTime,0.02); chakMusVol(); });
   $("sPlay").addEventListener("click",function(){ if(seq.playing){ unlockAudio(); pauseSeq(); } else startWhenReady(startSeq); });
   $("sStop").addEventListener("click",function(){ seqReset(false); });
   $("seqMiniOpen").addEventListener("click",function(){ if(seqActive())show("seq"); else npOpen(); });
@@ -5887,7 +5887,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     NA.update(pname(seq.p), nativeText("notification_protocol",t("protos_head")), false); }
   function seqReset(immediate){ seqHalt(immediate); seq.paused=false; seq.pausePos=0; seq.idx=0; seq.elapsed=0;
     if(seq.p)seqResetUI(); seqMini(); naSweep(); }
-  function seqHalt(immediate){ chakMusStop(immediate); clearInterval(seq.timer);seq.timer=null; NativeTone.stop({fadeMs:immediate?20:60});
+  function seqHalt(immediate){ chakMusStop(immediate); clearInterval(seq.timer);seq.timer=null; if(seq.playing)NativeTone.stop({fadeMs:immediate?20:60});
     if(ctx&&seq.master){ var ti=ctx.currentTime,m=seq.master,o=seq.osc; try{m.gain.cancelScheduledValues(ti);m.gain.setValueAtTime(m.gain.value,ti);m.gain.linearRampToValueAtTime(0.0001,ti+(immediate?0.01:0.05));}catch(e){}
       setTimeout(function(){try{o.stop();o.disconnect();}catch(e){}try{m.disconnect();}catch(e){}},immediate?30:90); }
     seq.master=null;seq.osc=null;seq.playing=false;setSeqBtn(false); naSweep(); if(!seqOwn)ST.stop(); }
@@ -6320,6 +6320,11 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
      Jonathan, 2026-12-06). NP = le son en cours (ou mis en pause depuis la barre :
      held). Un seul son a la fois : en lancer un autre coupe completement le
      precedent, comme pour les protocoles. */
+  /* AURALIS_NATIVE_OWNER_V1 (2026-12-08) : dans l app installee, tous les sons
+     partagent UN moteur natif. Les fonctions d arret (stopSingle, seqHalt, gStop,
+     pulseStop, binStop) et les curseurs de volume ne le touchent donc que si LEUR
+     son joue : sinon ouvrir Binauraux, une figure, le 432 pulse... coupait la
+     frequence qui continuait en arriere-plan (iPhone, signale par Jonathan). */
   var NP=null, npTimerId=null;
   function npView(k){ return k==="single"?"play":k==="geo"?"geoPlay":k==="pulse"?"pulse":k==="med"?"medmusic":k==="seq"?"seq":
     (amb.on?"amb":bin.atelier?"binAtelier":bin.manual?"binManual":"binPlayer"); }
@@ -6498,7 +6503,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     $("gVol").value=p; $("gVolLbl").textContent=p; }
   $("gVol").addEventListener("input",function(){ $("gVolLbl").textContent=this.value;
     if(gSysVol()){ SysVol.set(parseInt(this.value,10)/100); return; } gp.vol=parseInt(this.value,10)/100;
-    if(!NativeTone.update({master:gp.vol,glideMs:20}) && gp.master && ctx)gp.master.gain.setTargetAtTime(gp.playing?gp.vol:0,ctx.currentTime,0.02);
+    if(!(gp.playing&&NativeTone.update({master:gp.vol,glideMs:20})) && gp.master && ctx)gp.master.gain.setTargetAtTime(gp.playing?gp.vol:0,ctx.currentTime,0.02);
     /* figures a piste enregistree (streaming HTML5 Audio, sans gp.master) :
        le curseur ne touchait que le synthetiseur -- silencieux sur ces
        17 figures. On pilote directement le volume de l element audio. */
@@ -6821,7 +6826,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
         if(gQueueOn()&&gQueueNext())return;
         gStop(false); }, cl*1000+120); }
     } }
-  function gStop(immediate){ gAudioStop(immediate); NativeTone.stop({fadeMs:immediate?20:120}); if(gp.timer){ clearInterval(gp.timer); clearTimeout(gp.timer); gp.timer=null; }
+  function gStop(immediate){ gAudioStop(immediate); if(gp.playing)NativeTone.stop({fadeMs:immediate?20:120}); if(gp.timer){ clearInterval(gp.timer); clearTimeout(gp.timer); gp.timer=null; }
     if(ctx&&gp.master){ var t=ctx.currentTime,m=gp.master,ds=gp.drones,dy=gp.dry,dl=gp.delayNode,fb=gp.feedback,ew=gp.echoWet,ef=gp.echoFilter;
       try{m.gain.cancelScheduledValues(t);m.gain.setValueAtTime(m.gain.value,t);m.gain.linearRampToValueAtTime(0.0001,t+(immediate?0.02:0.12));}catch(e){}
       try{ if(fb)fb.gain.setValueAtTime(0,t); }catch(e){}
@@ -7014,7 +7019,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     pulse.osc.connect(pulse.trem); pulse.trem.connect(pulse.master);
     pulse.osc.start(t); pulse.lfo.start(t); pulse.dc.start(t);
     pulse.playing=true; pulseSetBtn(true); }
-  function pulseStop(immediate){ NativeTone.stop({fadeMs:immediate?20:80});
+  function pulseStop(immediate){ if(pulse.playing)NativeTone.stop({fadeMs:immediate?20:80});
     if(ctx&&pulse.master){ var ti=ctx.currentTime,m=pulse.master,o=pulse.osc,l=pulse.lfo,d=pulse.dc;
       try{ m.gain.cancelScheduledValues(ti); m.gain.setValueAtTime(m.gain.value,ti); m.gain.linearRampToValueAtTime(0.0001,ti+(immediate?0.02:0.08)); }catch(e){}
       setTimeout(function(){ [o,l,d].forEach(function(nd){ try{nd.stop();nd.disconnect();}catch(e){} }); try{m.disconnect();}catch(e){} }, immediate?40:140); }
@@ -7029,7 +7034,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   $("pBpm").addEventListener("input",function(){ pulse.bpm=parseInt(this.value,10); $("pBpmVal").textContent=pulse.bpm+" "+unitText("unit_bpm","bpm"); $("pBpmNum").textContent=pulse.bpm; pulseUpdTitle();
     if(pulse.playing){ if(pulse.lfo&&ctx)pulse.lfo.frequency.setTargetAtTime(pulse.bpm/60,ctx.currentTime,0.05); $("pViz").parentNode.style.setProperty("--pulse-dur",(60/pulse.bpm).toFixed(3)+"s"); } });
   $("pVol").addEventListener("input",function(){ pulse.vol=parseInt(this.value,10)/100; $("pVolLbl").textContent=this.value;
-    if(!NativeTone.update({master:pulse.vol,glideMs:20}) && pulse.master && ctx)pulse.master.gain.setTargetAtTime(pulse.playing?pulse.vol:0,ctx.currentTime,0.02); });
+    if(!(pulse.playing&&NativeTone.update({master:pulse.vol,glideMs:20})) && pulse.master && ctx)pulse.master.gain.setTargetAtTime(pulse.playing?pulse.vol:0,ctx.currentTime,0.02); });
   $("pPlay").addEventListener("click",function(){ if(pulse.playing){ unlockAudio(); pulseStop(false); } else startWhenReady(pulseStart); });
 
   // ================= BINAURAUX =================
@@ -7155,7 +7160,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
       setTimeout(function(){try{s.stop();s.disconnect();}catch(e){}try{g.disconnect();}catch(e){}},d*1000+40); }
     binMusic.src=null; binMusic.gain=null; }
   function binVolApply(){
-    if(!NativeTone.update({master:binToneVol(),glideMs:20}) && bin.master && ctx)bin.master.gain.setTargetAtTime(binToneVol(),ctx.currentTime,.02);
+    if(!(bin.playing&&NativeTone.update({master:binToneVol(),glideMs:20})) && bin.master && ctx)bin.master.gain.setTargetAtTime(binToneVol(),ctx.currentTime,.02);
     if(binMusic.nat)NativeTone.musicGain({gain:binMusicVol()});
     if(binMusic.el){ try{ binMusic.el.volume=Math.max(0,Math.min(1,binMusicVol())); }catch(e){} }
     if(binMusic.gain&&ctx){ var ti=ctx.currentTime; try{binMusic.gain.gain.cancelScheduledValues(ti);}catch(e){} binMusic.gain.gain.setTargetAtTime(binMusicVol()*binMusicLevel(),ti,.05); } }
@@ -7329,7 +7334,7 @@ function binDrop(){ binStop(true,false); if(NP&&NP.kind==="bin")NP=null; }
     bin.startedAt=Date.now(); binSetPlayState(true); binTimerUi(); clearInterval(bin.timerId); bin.timerId=bin.duration>0?setInterval(binTick,250):null; setBg(true); binMusicStart();
   }
   function binStop(immediate,preserveTime){
-    if(bin.playing&&preserveTime)binTick(); clearInterval(bin.timerId); bin.timerId=null; NativeTone.stop({fadeMs:immediate?20:60}); binMusicStop(immediate);
+    if(bin.playing&&preserveTime)binTick(); clearInterval(bin.timerId); bin.timerId=null; if(bin.playing)NativeTone.stop({fadeMs:immediate?20:60}); binMusicStop(immediate);
     if(ctx&&bin.master){ var ti=ctx.currentTime,m=bin.master,a=bin.oscA,b=bin.oscB; try{m.gain.cancelScheduledValues(ti);m.gain.setValueAtTime(m.gain.value,ti);m.gain.linearRampToValueAtTime(.0001,ti+(immediate?.02:.06));}catch(e){} setTimeout(function(){[a,b].forEach(function(o){try{o.stop();o.disconnect();}catch(e){}});try{m.disconnect();}catch(e){}},immediate?40:120); }
     clearInterval(atlTimer); atlTimer=null; atlW=null; atlRampNat=false; if(bin.atelier)setTimeout(function(){ atlReadout(atlElapsed(false)); },0);
     bin.master=null; bin.oscA=null; bin.oscB=null; binSetPlayState(false); if(!preserveTime)bin.remaining=bin.duration*60; binTimerUi(); setBg(false); naSweep(); ST.stop();  }
