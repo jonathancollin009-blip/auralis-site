@@ -7892,9 +7892,26 @@ function binDrop(){ binStop(true,false); if(NP&&NP.kind==="bin")NP=null; }
   /* Un protocole recu n interrompt jamais une lecture ni la creation d un favori. */
   function shIdle(){ if(favBuild||state.playing||seq.playing||pulse.playing||bin.playing||gp.playing)return false;
     return ({home:1,lib:1,protos:1,geo:1,favList:1,settings:1,method:1,freqInfo:1,shareIn:1,shareOut:1})[curView]===1; }
-  function shTake(p,warm){ if(!p)return; var now=Date.now(); if(p===SH.last&&now-SH.lastT<5000)return; SH.last=p; SH.lastT=now;
+  /* AURALIS_SHARE_OPEN_V1 (2026-12-12) : un protocole recu s affiche TOUT DE SUITE,
+     quel que soit l ecran, sans couper le son en cours (il continue dans la barre
+     du bas ; « Ecouter » le remplace, comme tout autre son). Avant, il attendait
+     en silence le prochain retour a l accueil : sur iPhone, l app rouvre sur son
+     dernier ecran (Musiques, Binauraux, un son en lecture...) et rien ne se
+     passait. Il attend encore seulement pendant la creation d un favori
+     (favBuild) et l ecran d abonnement. */
+  function shCanOpen(){ return _gateDone&&!_pwShown&&!favBuild; }
+  /* Anti-doublon (getLaunchUrl + appUrlOpen livrent le meme lien au demarrage) :
+     seulement tant que ce protocole est encore en attente ou affiche ; refermé,
+     le meme lien retouché se rouvre. */
+  function shTake(p,warm){ if(!p)return; var now=Date.now(); if(p===SH.last&&now-SH.lastT<5000&&(SH.pend||SH.shown||SH.bad))return; SH.last=p; SH.lastT=now;
     var r=shParse(p)||atlParse(p); if(r)SH.pend=r; else SH.bad=true;
-    if(warm&&_gateDone&&!_pwShown&&shIdle())show(curView==="shareIn"?"shareIn":"home"); }
+    if(!warm||!shCanOpen())return;
+    if(r)show("shareIn"); else { SH.bad=false; flashMsg(t("share_in_bad")); } }
+  /* Lien d app (https://aura-lis.ca/p... ou auralis://p...) : sans sa partie apres
+     « # » (lien coupe dans un message texte, par exemple), on le dit au lieu de
+     rester muet. */
+  function shTakeUrl(u,warm){ var p=shFromUrl(u); if(p){ shTake(p,warm); return; }
+    if(/^(https:\/\/(www\.)?aura-lis\.ca\/p\b|auralis:\/\/p\b)/i.test(String(u||"")))shTake("#incomplet",warm); }
   /* Appele par show() : l accueil cede la place au protocole recu, qui attend
      tant que l ecran d abonnement est affiche. Favoris pleins (SH.full) : le
      retour de la liste des favoris ramene aussi au protocole recu. */
@@ -7974,8 +7991,8 @@ function binDrop(){ binStop(true,false); if(NP&&NP.kind==="bin")NP=null; }
     window.addEventListener("hashchange",function(){ try{ localStorage.removeItem("auralis_share_in"); }catch(e){} hash(true); });
     var C=window.Capacitor; if(!C||!C.isPluginAvailable||!C.isPluginAvailable("App"))return;
     var A=C.Plugins.App;
-    try{ A.addListener("appUrlOpen",function(e){ shTake(shFromUrl(e&&e.url),true); }); }catch(e){}
-    try{ A.getLaunchUrl().then(function(r){ if(r&&r.url)shTake(shFromUrl(r.url),true); },function(){}); }catch(e){}
+    try{ A.addListener("appUrlOpen",function(e){ shTakeUrl(e&&e.url,true); }); }catch(e){}
+    try{ A.getLaunchUrl().then(function(r){ if(r&&r.url)shTakeUrl(r.url,true); },function(){}); }catch(e){}
   }
   function enterFavPicker(){ $("libTitle").textContent=t(favBuild.slot==null?"chain_pick_title":"fav_pick_title"); favManualLabel(); show("lib"); }
   function favManualLabel(){ $("manualBtn").querySelector(".actlabel").textContent=t(favBuild?"fav_manual_pick":"freq_manual"); }
