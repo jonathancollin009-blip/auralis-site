@@ -4596,6 +4596,14 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     function ft(){ var c=C(); return c&&c.Plugins&&c.Plugins.FileTransfer; }
     function native(){ try{ var c=C(), pf=c&&c.getPlatform&&c.getPlatform();
       return (pf==="ios"||pf==="android")&&!!fs()&&!!ft()&&!!c.convertFileSrc; }catch(e){ return false; } }
+    /* AURALIS_WEB_OFFLINE_V1 (2026-12-14) : sur aura-lis.ca/app, un abonne Plus
+       web telecharge les memes categories dans le cache du navigateur (Cache
+       Storage, jamais de fichier dans Telechargements). Le service worker
+       /sw-app.js sert ces pistes et la page /app sans connexion. */
+    var WCACHE="auralis-offline-v1", WEB=false;
+    function webOK(){ try{ return /(^|\.)aura-lis\.ca$/.test(location.hostname)&&location.protocol==="https:"&&!NativeStore.on()
+      &&("serviceWorker" in navigator)&&("caches" in window); }catch(e){ return false; } }
+    function wreg(){ try{ navigator.serviceWorker.register("/sw-app.js",{scope:"/app"}).catch(function(e){ console.warn("[Auralis] hors ligne web :",e&&e.message||e); }); }catch(e){} }
     try{ idx=JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){ idx={}; }
     function save(){ try{ localStorage.setItem(KEY,JSON.stringify(idx)); }catch(e){} }
     function emit(){ subs.forEach(function(f){ try{ f(); }catch(e){} }); }
@@ -4608,9 +4616,10 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
         p.bin.push("binaural/"+tr.id+"_bed.m4a"); p.bin.push("binaural/"+tr.id+"_loop.flac"); }); });
       return p; }
     function dirOf(rel){ return "offline/"+rel.slice(0,rel.lastIndexOf("/")); }
-    function src(u){ if(!base||!PRO.has()||typeof u!=="string"||u.indexOf(ROOT)!==0)return u;
+    function src(u){ if(WEB||!base||!PRO.has()||typeof u!=="string"||u.indexOf(ROOT)!==0)return u;
       var rel=u.slice(ROOT.length); return idx[rel]?C().convertFileSrc(base+"/"+rel):u; }
-    function del(rel){ return fs().deleteFile({path:"offline/"+rel,directory:DIR}).catch(function(){}); }
+    function del(rel){ if(WEB)return caches.open(WCACHE).then(function(c){ return c.delete(ROOT+rel); }).catch(function(){});
+      return fs().deleteFile({path:"offline/"+rel,directory:DIR}).catch(function(){}); }
     /* Au demarrage : oublie les fichiers disparus, efface les fichiers partiels
        (absents de l index) et ceux qu aucune piste n utilise plus (piste _v2). */
     function sync(){ var all=packs(), want={}, dirs={};
@@ -4622,14 +4631,44 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
             var rel=d.slice(8)+"/"+name; present[rel]=1;
             if(!idx[rel]||!want[rel]){ delete idx[rel]; del(rel); } }); }).catch(function(){}); }))
       .then(function(){ Object.keys(idx).forEach(function(r){ if(!present[r]||!want[r])delete idx[r]; }); save(); emit(); }); }
-    function init(){ if(!native())return;
+    function wsync(){ return caches.open(WCACHE).then(function(c){ return c.keys().then(function(keys){
+        var all=packs(), want={}, present={};
+        Object.keys(all).forEach(function(k){ all[k].forEach(function(r){ want[r]=1; }); });
+        return Promise.all(keys.map(function(req){ var rel=req.url.slice(ROOT.length);
+          if(req.url.indexOf(ROOT)!==0||!idx[rel]||!want[rel]){ delete idx[rel]; return c.delete(req); }
+          present[rel]=1; })).then(function(){ Object.keys(idx).forEach(function(r){ if(!present[r]||!want[r])delete idx[r]; }); }); }); })
+      .then(function(){ save(); emit(); }).catch(function(){}); }
+    function init(){ if(!native()){ if(webOK()){ WEB=true; if(Object.keys(idx).length)wreg(); wsync(); } return; }
       fs().getUri({path:"offline",directory:DIR}).then(function(r){ base=String(r.uri).replace(/\/$/,""); return sync(); })
         .catch(function(e){ console.warn("[Auralis] hors ligne :",e&&e.message||e); }); }
     function state(k){ var list=packs()[k], have=0, bytes=0;
       list.forEach(function(r){ if(idx[r]){ have++; bytes+=idx[r]; } });
       return { n:list.length, have:have, mb:Math.max(1,Math.round(bytes/1e6)), est:EST[k],
         job:job&&job.pack===k?job:null }; }
-    function download(k){ if(job||!base)return;
+    function wdownload(k){ var list=packs()[k].filter(function(r){ return !idx[r]; }); if(!list.length)return;
+      var j=job={pack:k,i:0,n:list.length,frac:0,stop:false};
+      wreg(); try{ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist(); }catch(e){}
+      lastErr[k]=false; emit();
+      function done(){ job=null; save(); emit(); }
+      function one(rel){ return fetch(ROOT+rel).then(function(res){
+          if(!res.ok)throw new Error("HTTP "+res.status);
+          var total=Number(res.headers.get("content-length"))||0, type=res.headers.get("content-type")||"", got=0, parts=[];
+          if(!res.body||!res.body.getReader)return res.blob().then(function(b){ return {b:b,type:type}; });
+          var rd=res.body.getReader();
+          function pump(){ return rd.read().then(function(x){ if(x.done)return {b:new Blob(parts,{type:type}),type:type};
+            if(j.stop){ try{ rd.cancel(); }catch(e){} throw new Error("stop"); }
+            parts.push(x.value); got+=x.value.length; if(total){ j.frac=got/total; emit(); } return pump(); }); }
+          return pump(); })
+        .then(function(o){ return caches.open(WCACHE).then(function(c){
+          return c.put(ROOT+rel,new Response(o.b,{headers:{"content-type":o.type||"application/octet-stream","content-length":String(o.b.size)}})); })
+          .then(function(){ return o.b.size; }); }); }
+      function next(){ if(j.stop||j.i>=list.length){ done(); return; }
+        var rel=list[j.i]; j.frac=0;
+        one(rel).then(function(size){ idx[rel]=size||1; save(); j.i++; emit(); next(); })
+          .catch(function(e){ if(j.stop){ done(); return; }
+            console.warn("[Auralis] telechargement :",rel,e&&e.message||e); lastErr[k]=true; done(); }); }
+      next(); }
+    function download(k){ if(job)return; if(WEB){ wdownload(k); return; } if(!base)return;
       var list=packs()[k].filter(function(r){ return !idx[r]; }); if(!list.length)return;
       var j=job={pack:k,i:0,n:list.length,frac:0,stop:false}, P=ft(), h=null;
       emit();
@@ -4649,7 +4688,8 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     function remove(k){ if(job&&job.pack===k)return;
       Promise.all(packs()[k].filter(function(r){ return idx[r]; }).map(function(r){ delete idx[r]; return del(r); }))
         .then(function(){ save(); emit(); }); }
-    return { on:function(){ return native()&&PRO.has(); }, diag:function(){ var c=C(), pf="?"; try{ pf=c?(c.getPlatform?c.getPlatform():"noplat"):"nocap"; }catch(e){ pf="err"; } return "pf:"+pf+" fs:"+(fs()?1:0)+" ft:"+(ft()?1:0)+" cv:"+(c&&c.convertFileSrc?1:0)+" plugins:"+(c&&c.Plugins?Object.keys(c.Plugins).join(","):"-"); }, src:src, init:init, state:state, download:download,
+    return { on:function(){ return (native()||webOK())&&PRO.has(); },
+      has:function(u){ return WEB&&PRO.has()&&typeof u==="string"&&u.indexOf(ROOT)===0&&!!idx[u.slice(ROOT.length)]; }, diag:function(){ var c=C(), pf="?"; try{ pf=c?(c.getPlatform?c.getPlatform():"noplat"):"nocap"; }catch(e){ pf="err"; } return "pf:"+pf+" fs:"+(fs()?1:0)+" ft:"+(ft()?1:0)+" cv:"+(c&&c.convertFileSrc?1:0)+" plugins:"+(c&&c.Plugins?Object.keys(c.Plugins).join(","):"-"); }, src:src, init:init, state:state, download:download,
       cancel:cancel, remove:remove, err:function(k){ return !!lastErr[k]; }, busy:function(){ return !!job; },
       sub:function(f){ subs.push(f); } };
   })();
@@ -4659,7 +4699,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
      hors ligne (m4a) passe avant le FLAC : il marche sans reseau. */
   var FLAC_OK=["meditation/piano_bols_orig432", "meditation/piano_bols_f9", "meditation/piano_bols_mol", "geometrie/agroglyphe", "geometrie/aiguille", "geometrie/amas_de_bulles", "geometrie/arbre_de_vie", "geometrie/colonne", "geometrie/colonne_avec_plaques", "geometrie/cube_de_metatron", "geometrie/cube_de_platon", "geometrie/dendrite_en_fougere", "geometrie/dendritique", "geometrie/etoile_spectaculaire", "geometrie/fleur_de_vie", "geometrie/fruit_de_vie", "geometrie/galaxie_de_bulles", "geometrie/graine_de_vie", "geometrie/graine_de_vie_heptagonale", "geometrie/heptagramme", "geometrie/hexagone_sacre", "geometrie/icosaedre", "geometrie/merkaba", "geometrie/modele_atomique", "geometrie/nautile_dore_2", "geometrie/noyau_et_satellites", "geometrie/pentagone_sacre", "geometrie/pentagramme_rayonnant", "geometrie/plaque_creuse", "geometrie/plaque_hexagonale", "geometrie/plaque_sectorisee", "geometrie/pyramide", "geometrie/reseau_cristallin", "geometrie/rosace_solaire", "geometrie/spirale_ailee", "geometrie/spirale_d_or", "geometrie/spirale_doree", "geometrie/spirale_double", "geometrie/sri_yantra", "geometrie/stellaire", "geometrie/tetraktys", "geometrie/torus", "geometrie/vesica_piscis", "meditation/ambient_cosmique", "meditation/bols_chantants_2", "meditation/bols_du_tibet", "meditation/choeur_sacre", "meditation/elevation_vocale", "meditation/forest_rain_v2", "meditation/foret_ancienne", "meditation/foret_pluvieuse_au_lever_du_jour", "meditation/harpe_a_l_aube_v2", "meditation/jardin_apres_la_pluie", "meditation/meditation_enchantee", "meditation/ocean_au_clair_de_lune", "meditation/piano_feutre_v2", "meditation/pluie_nocturne_et_piano", "meditation/riviere_sous_la_pluie", "meditation/sanctuaire_celeste_3", "meditation/sanctuaire_tropical_paisible_v2", "meditation/temple_sous_la_pluie_v2", "meditation/voyage_parmi_les_etoiles"];
   function hqStd(u){ return u.replace(/\.flac$/,".m4a"); }
-  function hqUrl(u){ var o=offSrc(u); if(o!==u||settings.audq!=="flac")return o;
+  function hqUrl(u){ var o=offSrc(u); if(o!==u||OFF.has(u)||settings.audq!=="flac")return o;
     var m=/\/app-sounds\/([a-z]+\/[a-z0-9_]+)\.m4a$/.exec(u);
     return m&&FLAC_OK.indexOf(m[1])>=0 ? u.replace(/\.m4a$/,".flac") : u; }
   var OFF_PACKS=[["med","home_med"],["geo","tab_geo"],["bin","home_bin"]];

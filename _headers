@@ -24,3 +24,8 @@
 /app-version.json
   Access-Control-Allow-Origin: *
   Cache-Control: no-cache
+
+# Service worker de l'ecoute hors ligne web (AURALIS_WEB_OFFLINE_V1, 2026-12-14) :
+# toujours revalide, pour qu'une correction prenne effet tout de suite.
+/sw-app.js
+  Cache-Control: no-cache
