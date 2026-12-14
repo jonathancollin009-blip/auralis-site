@@ -1238,6 +1238,8 @@
   @media (prefers-reduced-motion: reduce){ .ftile.justadded .fstar{animation:none} .binring{animation:none!important} .steps li.sweep::after{animation:none; display:none} }
   .iconbtn{background:transparent; border:none; color:var(--mauve); font-size:1.35rem; line-height:1; cursor:pointer; padding:2px 4px}
   .setwrap{padding:8px 18px 28px; display:flex; flex-direction:column; gap:22px; flex:1; overflow-y:auto}
+  #vSettings .setwrap{padding-bottom:calc(56px + var(--safe-bottom))}
+  #setVersion{display:block;color:var(--txt);font-size:.95rem;line-height:1.5;margin-bottom:8px}
   .setsec{display:flex; flex-direction:column; gap:11px}
   .setlbl{font-size:.95rem; font-weight:700; color:var(--txt); margin:0}
   .segbtns{display:flex; gap:8px}
@@ -2350,7 +2352,7 @@ setTimeout(function(){ var h=document.getElementById("vHome"); if(h)h.setAttribu
       <div class="setsec"><button id="guideReplay" class="guide-replay" type="button"></button></div>
       <div class="setsec">
         <p class="setlbl" id="setAboutLbl">—</p>
-        <p class="setabout" id="setAbout">—</p>
+        <p class="setabout" id="setAbout"><span id="setVersion"><span id="setVersionLabel"></span> <strong id="setVersionNumber"></strong></span><span id="setAboutDescription"></span></p>
       </div>
     </div>
   </section>
@@ -5244,7 +5246,9 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     $("setVolLbl").textContent=lbl("set_vol");
     $("setAudqLbl").textContent=t("set_audq"); $("setAudqStd").textContent=t("set_audq_std");
     $("setAudqFlac").textContent=t("set_audq_flac"); $("setAudqNote").textContent=t("set_audq_note");
-    $("setAboutLbl").textContent=t("set_about"); $("setAbout").innerHTML=t("set_about_txt").replace(/Auralis/g,brandName())+'<br><span style="color:var(--dimmer)">'+t("set_version")+' '+APP_VERSION+'</span>';
+    $("setAboutLbl").textContent=t("set_about"); $("setVersionLabel").textContent=t("set_version");
+    $("setVersionNumber").textContent=APP_VERSION;
+    $("setAboutDescription").innerHTML=t("set_about_txt").replace(/Auralis/g,brandName());
     setBtn(state.playing); gSetBtn(gp.playing); pulseSetBtn(pulse.playing); setSeqBtn(seq.playing);
     renderLib(); renderProtos(); renderChakras(); gRenderList(); buildInstr(); renderFavList(); shApplyLang(); medApplyLang();
   }
