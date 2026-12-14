@@ -70,6 +70,7 @@
   <!-- Passage a Plus (abonne Individuel ou Famille) -->
   <section class="card hide" id="toPlus">
     <h2 data-fr="Passer à Auralis Plus" data-en="Upgrade to Auralis Plus" data-es="Pasar a Auralis Plus">Passer à Auralis Plus</h2>
+    <p id="toPlusWhy" class="hide" style="color:#5ee7f5"></p>
     <p class="dim" data-fr="Explorateur d'octaves, atelier de séance binaurale (rampes, isochrones, préréglages), studio musical, 50 favoris de 15 étapes et musiques en primeur." data-en="Octave explorer, binaural session workshop (ramps, isochronic tones, presets), music studio, 50 favorites of 15 steps and early-access music." data-es="Explorador de octavas, taller de sesión binaural (rampas, isocrónicos, preajustes), estudio musical, 50 favoritos de 15 pasos y músicas en primicia.">Explorateur d'octaves, atelier de séance binaurale (rampes, isochrones, préréglages), studio musical, 50 favoris de 15 étapes et musiques en primeur.</p>
     <p id="toPlusLine"></p>
     <button class="btn btn-primary" id="toPlusBtn" type="button" data-fr="Passer à Plus" data-en="Upgrade to Plus" data-es="Pasar a Plus">Passer à Plus</button>
@@ -95,21 +96,27 @@
           note: "Une connexion sur un {n}ᵉ appareil déconnecte le plus ancien.", up: " Besoin de plus d'appareils ? Passez au forfait Famille (4 appareils) dans « Gérer mon abonnement ».",
           plus: "Abonnement Plus actif", plusfam: "Abonnement Plus Famille actif", compPlus: "Accès Plus offert",
           toPlus: "Plus : 49,99 $ / an (2 appareils) · Plus Famille : 59,99 $ / an (4 appareils), taxes en sus. Vous ne payez aujourd'hui que la différence pour le temps qui reste à votre abonnement ; la date de renouvellement ne change pas.",
-          toPlusHint: "Dans la page qui s'ouvre, choisissez « Mettre à jour l'abonnement », puis le forfait Plus : le montant exact s'affiche avant de confirmer." },
+          toPlusHint: "Dans la page qui s'ouvre, choisissez « Mettre à jour l'abonnement », puis le forfait Plus : le montant exact s'affiche avant de confirmer.",
+          toPlusHintCanc: "Votre abonnement est annulé : dans la page qui s'ouvre, choisissez d'abord « Renouveler l'abonnement » (le renouvellement automatique reprend), puis « Mettre à jour l'abonnement » et le forfait Plus. Le montant exact s'affiche avant de confirmer.",
+          why: "La musique que vous avez choisie est réservée à Auralis Plus pendant sa période de primeur. Elle sera ensuite offerte à tous." },
     en: { who: "Signed in: {e}", act: "Active subscription", fam: "Family subscription active", renew: "Renews automatically on {d}.", canc: "Subscription cancelled",
           until: "Access until {d}.", comp: "Complimentary access", late: "Payment overdue — update your card to keep access.",
           here: "this device", err: "Unable to open checkout. Try again.",
           note: "Signing in on device no. {n} signs out the oldest one.", up: " Need more devices? Switch to the Family plan (4 devices) in “Manage my subscription”.",
           plus: "Plus subscription active", plusfam: "Plus Family subscription active", compPlus: "Complimentary Plus access",
           toPlus: "Plus: $49.99 / year (2 devices) · Plus Family: $59.99 / year (4 devices), plus taxes. Today you only pay the difference for the time left on your subscription; your renewal date stays the same.",
-          toPlusHint: "On the page that opens, choose “Update subscription”, then the Plus plan: the exact amount is shown before you confirm." },
+          toPlusHint: "On the page that opens, choose “Update subscription”, then the Plus plan: the exact amount is shown before you confirm.",
+          toPlusHintCanc: "Your subscription is cancelled: on the page that opens, first choose “Renew subscription” (automatic renewal resumes), then “Update subscription” and the Plus plan. The exact amount is shown before you confirm.",
+          why: "The music you chose is reserved for Auralis Plus during its early-access period. It will then be available to everyone." },
     es: { who: "Sesión iniciada: {e}", act: "Suscripción activa", fam: "Suscripción Familia activa", renew: "Renovación automática el {d}.", canc: "Suscripción cancelada",
           until: "Acceso hasta el {d}.", comp: "Acceso ofrecido", late: "Pago atrasado: actualice su tarjeta para conservar el acceso.",
           here: "este dispositivo", err: "No se pudo abrir el pago. Inténtelo de nuevo.",
           note: "Iniciar sesión en un {n}.º dispositivo cierra la sesión del más antiguo.", up: " ¿Necesita más dispositivos? Cambie al plan Familia (4 dispositivos) en «Gestionar mi suscripción».",
           plus: "Suscripción Plus activa", plusfam: "Suscripción Plus Familia activa", compPlus: "Acceso Plus ofrecido",
           toPlus: "Plus: 49,99 $ / año (2 dispositivos) · Plus Familia: 59,99 $ / año (4 dispositivos), impuestos aparte. Hoy solo paga la diferencia por el tiempo que le queda a su suscripción; la fecha de renovación no cambia.",
-          toPlusHint: "En la página que se abre, elija «Actualizar suscripción» y luego el plan Plus: el importe exacto aparece antes de confirmar." }
+          toPlusHint: "En la página que se abre, elija «Actualizar suscripción» y luego el plan Plus: el importe exacto aparece antes de confirmar.",
+          toPlusHintCanc: "Su suscripción está cancelada: en la página que se abre, elija primero «Renovar suscripción» (la renovación automática se reanuda), luego «Actualizar suscripción» y el plan Plus. El importe exacto aparece antes de confirmar.",
+          why: "La música que eligió está reservada a Auralis Plus durante su periodo de estreno. Después estará disponible para todos." }
   };
   function lang() { var l = document.documentElement.lang; return T[l] ? l : "fr"; }
   function t(k, v) { return T[lang()][k].replace(/\{[edn]\}/, v || ""); }
@@ -134,7 +141,7 @@
   pickPlan(plan);
   document.querySelectorAll(".plan").forEach(function (b) { b.addEventListener("click", function () { pickPlan(b.dataset.plan); }); });
 
-  var me = null, paid = new URLSearchParams(location.search).get("paye") === "1", polls = 0;
+  var scrolled = false, me = null, paid = new URLSearchParams(location.search).get("paye") === "1", polls = 0;
 
   function render() {
     if (!me) return;
@@ -156,9 +163,15 @@
     $("devNote").textContent = t("note", me.max_devices + 1) + (paying && me.max_devices < 4 ? t("up") : "");
     document.querySelectorAll(".plan.plus, .plus-what").forEach(function (el) { el.style.display = me.plus_sale ? "" : "none"; });
     if (!me.plus_sale && /^plus/.test(plan)) pickPlan("individuel");
-    var up = me.plus_sale && paying && !me.plus_paid && !(comp && me.plus);
+    /* PLUS_ANNULE_V1 (2026-12-14) : un abonne annule (acces jusqu a la fin de
+       sa periode) peut aussi passer a Plus ; avant, la carte etait cachee et
+       l app (musique en primeur Plus -> /compte?plan=plus) menait a une impasse. */
+    var up = me.plus_sale && me.customer && me.status === "active" && !me.plus_paid && !(comp && me.plus);
     show("toPlus", up);
-    if (up) { $("toPlusLine").textContent = t("toPlus"); $("toPlusHint").textContent = t("toPlusHint"); }
+    if (up) { $("toPlusLine").textContent = t("toPlus"); $("toPlusHint").textContent = t(me.cancel_at_end ? "toPlusHintCanc" : "toPlusHint"); }
+    var why = up && askPlan === "plus" && me.access;
+    show("toPlusWhy", why);
+    if (why) { $("toPlusWhy").textContent = t("why"); if (!scrolled) { scrolled = true; setTimeout(function () { window.scrollTo({ top: $("toPlus").getBoundingClientRect().top + scrollY - 90, behavior: "smooth" }); }, 300); } }
     var ul = $("devices"); ul.innerHTML = "";
     me.devices.forEach(function (d) {
       var li = document.createElement("li");
