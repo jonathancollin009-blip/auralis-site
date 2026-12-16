@@ -182,6 +182,7 @@ const STATS_HTML = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
   table{width:100%;border-collapse:collapse;font-size:.86rem}
   th{text-align:left;color:var(--dim);font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;padding:4px 6px;border-bottom:1px solid var(--line)}
   td{padding:6px 6px;white-space:nowrap;border-bottom:1px solid #ffffff0c}
+  td:first-child{white-space:normal}
   th.num{text-align:right}
   td.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--cyan)}
   .empty{color:var(--dim);font-size:.85rem;padding:6px 8px}
@@ -198,6 +199,19 @@ const STATS_HTML = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <script>
 var KIND_LABEL = {freq:"Fr\u00e9quences",geo:"G\u00e9om\u00e9trie sacr\u00e9e",music:"Musiques",proto:"Protocoles",pulse:"432 Hz",bin:"Binauraux"};
 var KIND_ORDER = ["freq","music","geo","proto","pulse","bin"];
+/* Noms des ecrans tels qu'on les voit dans l'app (code envoye par l'app -> libelle). */
+var SCREEN_LABEL = {
+  home:"Accueil", protos:"Liste des protocoles", seq:"Lecteur de protocole",
+  lib:"Liste des fréquences", play:"Lecteur de fréquence (et couleurs)", freqInfo:"Fiche d'une fréquence",
+  geo:"Liste Géométrie (planètes, géométrie sacrée…)", geoPlay:"Lecteur Géométrie / planète",
+  medmusic:"Musiques de méditation", chakras:"Chakras", pulse:"432 Hz pulsé", method:"Méthode (explication)",
+  binInput:"Binauraux — choix de la fréquence", binCat:"Binauraux — catégories", binPlayer:"Binauraux — lecteur",
+  binManual:"Binauraux — mode manuel", binAtelier:"Atelier binaural (Plus)", binError:"Binauraux — erreur",
+  amb:"Ambiances", favList:"Mes favoris (liste)", favKeypad:"Favoris — clavier (ajout d'une fréquence)",
+  favNext:"Favoris — ajouté à la séquence", favRecap:"Favoris — récapitulatif", favName:"Favoris — nommer",
+  paywall:"Abonnement Auralis Plus", settings:"Réglages",
+  shareIn:"Protocole reçu par lien ou QR", shareOut:"Partager un protocole"
+};
 function fmtDur(s){ s=Math.round(s||0); var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60;
   return h>0 ? (h+"h"+(m<10?"0":"")+m) : (m+":"+(x<10?"0":"")+x); }
 function el(tag, cls, txt){ var e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e; }
@@ -242,7 +256,7 @@ function render(data){
     "Approximation en attendant la 1.0.3 : chaque lancement en compte une, mais un retour à l'accueil aussi. Réparti par appareil depuis le 14 octobre 2026."));
 
   var s1=el("section"); s1.appendChild(el("h2",null,"\u00c9crans les plus visit\u00e9s"));
-  var screens=(data.screens||[]).map(function(r){ return [r.name||"(?)", r.n]; });
+  var screens=(data.screens||[]).map(function(r){ return [SCREEN_LABEL[r.name]||r.name||"(?)", r.n]; });
   s1.appendChild(table(["\u00c9cran","Vues"], screens, "Aucune donn\u00e9e pour l'instant.")); out.appendChild(s1);
 
   var byKind={}, endByKey={};
