@@ -559,7 +559,9 @@
   #vPlay .tclock{flex:0 0 auto;min-height:18px;margin:6px 0 2px;font-size:.66rem}
   /* AURALIS_CHAK_MUSIC_V1 */
   .chakmusic{display:none}
-  #vPlay .chakmusic,#vSeq .chakmusic{display:block;width:min(100%,360px);margin:14px auto 6px}
+  #vPlay .chakmusic,#vSeq .chakmusic,#vGeoPlay .chakmusic{display:block;width:min(100%,360px);margin:14px auto 6px}
+  #vGeoPlay .chakmusic[hidden]{display:none}
+  #vGeoPlay .ctl.chakmvol input[type="range"]{accent-color:var(--mauve)}
   .chakmusic p{margin:0 0 8px;font-size:.78rem;color:var(--dim);text-align:center}
   .chakmusic .segbtns{gap:6px}
   .chakmusic .segbtns button{min-height:44px;padding:10px 4px;font-size:.78rem}
@@ -2600,7 +2602,9 @@ setTimeout(function(){ var h=document.getElementById("vHome"); if(h)h.setAttribu
       <div class="seg" id="gModeSeg" role="group" aria-label="Mode" hidden><button id="gModePulsed" aria-pressed="true"></button><button id="gModePure" aria-pressed="false"></button></div>
       <div class="seg" id="gLoopSeg" role="group" aria-label="Boucle"><button id="gLoopOn" aria-pressed="true"></button><button id="gLoopOff" aria-pressed="false"></button></div>
       <div class="ctl" id="gTempoCtl"><div class="row"><span class="label" id="gTempoLabel"></span><span class="v" id="gDurLbl"></span></div><input type="range" id="gDur" min="50" max="120" step="1" value="72"></div>
+      <div class="chakmusic" id="chakMusicGeo" role="group" hidden><p></p><div class="segbtns"></div></div>
       <div class="ctl"><div class="row"><span class="label" id="gVolLabel"></span><span class="v"><span id="gVolLbl">50</span> %</span></div><input type="range" id="gVol" min="0" max="100" step="1" value="50"></div>
+      <div class="ctl chakmvol" id="chakMVolGeo" hidden><div class="row"><span class="label"></span><span class="v"><span>50</span> %</span></div><input type="range" min="0" max="100" step="1" value="50"></div>
       <div class="actions"><button class="navbtn" id="gPrev" hidden>⏮</button><button class="play" id="gPlay"></button><button class="navbtn" id="gNext" hidden>⏭</button></div>
       <p class="disc" id="discGeo"></p>
     </div>
@@ -5239,7 +5243,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     $("favBtn").querySelector(".actlabel").textContent=t("freq_fav");
     $("freqHeroTitle").textContent=t("freq_hero_title"); $("freqHeroSub").textContent=t("freq_hero_sub"); $("freqExplore").textContent=t("freq_explore"); $("pInfoBtn").setAttribute("aria-label",t("freq_details"));
     $("hzLabel").textContent=t("hz_label");
-    $("volLabel").textContent=t("volume"); $("sVolLabel").textContent=t("volume"); if(typeof chakMusRender==="function")chakMusRender(); $("pVolLabel").textContent=t("volume"); $("gVolLabel").textContent=t("volume"); $("binVolLabel").textContent=t("bin_vol_freq"); $("binMVolLabel").textContent=t("bin_vol_music");
+    $("volLabel").textContent=t("volume"); $("sVolLabel").textContent=t("volume"); if(typeof chakMusRender==="function")chakMusRender(); $("pVolLabel").textContent=t("volume"); $("gVolLabel").textContent=t(typeof chakMus!=="undefined"&&chakMus&&gBgOn()&&chakMus.sel>=0?"bin_vol_freq":"volume"); $("binVolLabel").textContent=t("bin_vol_freq"); $("binMVolLabel").textContent=t("bin_vol_music");
     $("timerLabel").textContent=t("timer_label"); $("pFooter").textContent=t("freq_footer");
     $("pRestart").setAttribute("aria-label",t("timer_restart")); $("pTimerQuick").setAttribute("aria-label",t("timer_label"));
     $("pRestartLbl").textContent=t("timer_restart"); $("pTimerQuickLbl").textContent=t("timer_label");
@@ -5396,7 +5400,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     setChakraMedallion(m);
     setCymatic(manual||m.c==="Chakras"||m.c==="color"?null:m.f,manual?null:FREQ_ART[m.n]);
     /* COLOR_DISK_V1 */ (function(){ var on=m.c==="color"&&!!m.rgb, d=$("colorDisk"); $("pStage").classList.toggle("colorfill",on); d.hidden=!on; if(on){ d.style.background=m.rgb; d.style.boxShadow="0 0 46px 12px "+m.rgb.replace("rgb(","rgba(").replace(")",",.45)"); } })();
-    $("vPlay").classList.toggle("chakramode",m.c==="Chakras"); bgMusCtx(m.c==="Chakras"); $("tclock").textContent="";
+    $("vPlay").classList.toggle("chakramode",m.c==="Chakras"); chakMus.geo=false; bgMusCtx(m.c==="Chakras"); $("tclock").textContent="";
     state.oct=0; octRender(); setTimer(m.c==="Chakras"?0:20); setBtn(false); chakMusRender(); show("play");
   }
 
@@ -5736,7 +5740,12 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   var CHAK_MUSIC=["delta_2","theta_2","alpha_2","beta_2"], CHAK_MUSIC_LEVEL=.75;
   var chakMus={sel:-1,el:null,nat:false,on:false,gen:0,g:null}, chakMVolPref=null;
   try{ var _cmv=localStorage.getItem("auralis_chak_mvol"); if(_cmv!==null&&_cmv!==""&&isFinite(+_cmv))chakMVolPref=Math.max(0,Math.min(100,+_cmv)); }catch(e){}
-  function chakMVol(){ return chakMVolPref===null?state.vol:chakMVolPref/100; }
+  /* AURALIS_PLANET_MUSIC_V1 (2026-12-14) : les planetes (lecteur de Geometrie)
+     ont la meme musique de fond que les couleurs (meme choix, cle
+     auralis_freq_music). chakMus.geo = la musique suit le son d une planete. */
+  chakMus.geo=false;
+  function gBgOn(){ return !!(gp&&gp.fig&&gp.fig.cat==="planet"); }
+  function chakMVol(){ return chakMVolPref===null?(chakMus.geo?gp.vol:state.vol):chakMVolPref/100; }
   /* AURALIS_BG_MUSIC_ALL_V1 : Chakras et Frequences/Protocoles gardent chacun leur choix. */
   chakMus.ctx="chak";
   function bgMusKey(){ return chakMus.ctx==="chak"?"auralis_chak_music":"auralis_freq_music"; }
@@ -5744,7 +5753,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   function bgMusCtx(chak){ chakMus.ctx=chak?"chak":"freq"; bgMusLoad(); chakMusRender(); }
   bgMusLoad();
   function chakMusGain(){ return Math.max(0,Math.min(1,chakMVol()*CHAK_MUSIC_LEVEL)); }
-  function chakMusPlaying(){ return !!(state.playing||seq.playing); }
+  function chakMusPlaying(){ return !!(state.playing||seq.playing||(chakMus.geo&&gp.playing)); }
   function chakMusEl(u){ var el=chakMus.el;
     if(!el){ el=chakMus.el=new Audio(); el.loop=true; el.setAttribute("playsinline","");
       /* Navigateur : volume par Web Audio (fluide, et iOS Safari ignore audio.volume). */
@@ -5769,8 +5778,8 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     chakMus.nat=false; chakMusEl(u); }
   /* Affiche la valeur du curseur Musique (suit Frequences tant qu il n a pas ete touche). */
   function chakMVolShow(){ var v=Math.round(chakMVol()*100);
-    ["chakMVolPlay","chakMVolSeq"].forEach(function(id){ var r=$(id); if(!r)return;
-      r.hidden=chakMus.sel<0; var s=r.querySelector("input"); if(+s.value!==v)s.value=v; r.querySelector(".v span").textContent=v; }); }
+    ["chakMVolPlay","chakMVolSeq","chakMVolGeo"].forEach(function(id){ var r=$(id); if(!r)return;
+      r.hidden=chakMus.sel<0||(id==="chakMVolGeo"&&!gBgOn()); var s=r.querySelector("input"); if(+s.value!==v)s.value=v; r.querySelector(".v span").textContent=v; }); }
   function chakMusVol(){ chakMVolShow(); if(!chakMus.on)return;
     if(chakMus.nat)NativeTone.musicGain({gain:chakMusGain()});
     chakMusElVol(); }
@@ -5778,12 +5787,13 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     /* En mode chakra, Volume devient Frequences ; ailleurs, inchange. */
     $("volLabel").textContent=t(chakraMode()||chakMus.sel>=0?"bin_vol_freq":"volume");
     $("sVolLabel").textContent=t($("vSeq").classList.contains("chakra-player")||chakMus.sel>=0?"bin_vol_freq":"volume");
-    ["chakMVolPlay","chakMVolSeq"].forEach(function(id){ var r=$(id); if(!r)return; var lb=r.querySelector(".label");
+    $("gVolLabel").textContent=t(gBgOn()&&chakMus.sel>=0?"bin_vol_freq":"volume");
+    ["chakMVolPlay","chakMVolSeq","chakMVolGeo"].forEach(function(id){ var r=$(id); if(!r)return; var lb=r.querySelector(".label");
       lb.textContent=t("bin_vol_music"); var s=r.querySelector("input"); s.setAttribute("aria-label",t("bin_vol_music"));
       if(!s.dataset.wired){ s.dataset.wired="1"; s.addEventListener("input",function(){ chakMVolPref=parseInt(this.value,10);
         try{ localStorage.setItem("auralis_chak_mvol",String(chakMVolPref)); }catch(e){} chakMusVol(); }); } });
     chakMVolShow();
-    ["chakMusicPlay","chakMusicSeq"].forEach(function(id){ var box=$(id); if(!box)return;
+    ["chakMusicPlay","chakMusicSeq","chakMusicGeo"].forEach(function(id){ var box=$(id); if(!box)return;
     box.setAttribute("aria-label",t("chak_music_head")); box.querySelector("p").textContent=t("chak_music_head");
     var row=box.querySelector(".segbtns"); if(row.children.length!==CHAK_MUSIC.length){ row.innerHTML="";
       CHAK_MUSIC.forEach(function(k,i){ var b=document.createElement("button"); b.type="button"; b.setAttribute("data-i",String(i));
@@ -5812,7 +5822,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     stopSeq(true); returnTo=from||"protos";
     seq.p=np; seq.protoIdx=(typeof source==="number")?source:null;
     seq.idx=0; seq.playing=false; seq.total=seq.p.s.reduce(function(a,x){return a+x.m*60;},0); seq.elapsed=0;
-    $("vSeq").classList.toggle("chakra-player",returnTo==="chakras"); bgMusCtx(returnTo==="chakras");
+    $("vSeq").classList.toggle("chakra-player",returnTo==="chakras"); chakMus.geo=false; bgMusCtx(returnTo==="chakras");
     $("sTitle").textContent=pname(seq.p); setSeqArtwork();
     var st=$("sSteps"); st.innerHTML="";
     seq.p.s.forEach(function(x,k){ var li=document.createElement("li"); li.id="st"+k; li.innerHTML='<span class="si">'+(k+1)+'</span><span class="sn">'+htmlText(stepShort(x))+'</span><span class="sh">'+x.f.toFixed(x.manual?4:2)+' Hz</span><span class="sm">'+x.m+' '+htmlText(unitText("unit_minute_short","m"))+'</span>'; st.appendChild(li); });
@@ -6524,7 +6534,13 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     $("gNow").hidden=!musUI; $("gRow").hidden=false; $("gNotesLabel").hidden=musUI;
     var showInstr = musUI && GORDER.length>1;
     $("gInstrLabel").hidden=!showInstr; $("gInstr").hidden=!showInstr;
-    gUpdateModeUI(); gSetBtn(false); if(!stay)show("geoPlay"); }
+    gUpdateModeUI(); gSetBtn(false);
+    /* AURALIS_PLANET_MUSIC_V1 : rangee Musique de fond pour les planetes. Le
+       choix n est recharge que si aucun son de frequence ne joue (sinon on
+       changerait la musique qui accompagne ce son). */
+    $("chakMusicGeo").hidden=!gBgOn();
+    if(gBgOn()&&!state.playing&&!seq.playing&&!(chakMus.geo&&gp.playing))bgMusCtx(false); else chakMusRender();
+    if(!stay)show("geoPlay"); }
   $("gBack").addEventListener("click",function(){ show(returnTo); });
   $("gLoopOn").addEventListener("click",function(){ gSetLoop(true); }); $("gLoopOff").addEventListener("click",function(){ gSetLoop(false); });
   function gSetLoop(v){ gp.loop=v; $("gLoopOn").setAttribute("aria-pressed",v?"true":"false"); $("gLoopOff").setAttribute("aria-pressed",v?"false":"true"); if(gp.playing){ gStop(true); setTimeout(gPlay,60); } }
@@ -6554,7 +6570,8 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     /* figures a piste enregistree (streaming HTML5 Audio, sans gp.master) :
        le curseur ne touchait que le synthetiseur -- silencieux sur ces
        17 figures. On pilote directement le volume de l element audio. */
-    if(gAudio.el) gAudio.el.volume=Math.max(0,Math.min(1,gp.vol)); });
+    if(gAudio.el) gAudio.el.volume=Math.max(0,Math.min(1,gp.vol));
+    if(chakMus.geo)chakMusVol(); });
   $("gPlay").addEventListener("click",function(){ if(gp.playing){ gQueueClear(); gStop(false); } else startWhenReady(gPlay); });
   /* ---- Navigation piste a piste (2026-09-04) ----
      La liste parcourue est la file de « Tout faire jouer » quand elle tourne,
@@ -6827,7 +6844,8 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
       previous: function(){ if(gp.playing&&gTrackPos()>3){ gRestart(); return; } gNavGo(-1); }
     }, "geo");
     if(gp.fig.audio){ gPlayAudio(); return; }
-    gPlaySynth(); }
+    gPlaySynth();
+    if(gBgOn()&&gp.playing){ if(!chakMus.geo){ chakMus.geo=true; bgMusCtx(false); } chakMusStart(); } }
   /* Synthese native : reservee aux figures a une seule note -- soit les 20
      planetes/couleurs, les seules qui atteignent encore gPlaySynth (les 40
      figures Geometrie ont toutes une piste audio et passent par gPlayAudio).
@@ -6873,7 +6891,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
         if(gQueueOn()&&gQueueNext())return;
         gStop(false); }, cl*1000+120); }
     } }
-  function gStop(immediate){ gAudioStop(immediate); if(gp.playing)NativeTone.stop({fadeMs:immediate?20:120}); if(gp.timer){ clearInterval(gp.timer); clearTimeout(gp.timer); gp.timer=null; }
+  function gStop(immediate){ if(chakMus.geo&&chakMus.on)chakMusStop(immediate); gAudioStop(immediate); if(gp.playing)NativeTone.stop({fadeMs:immediate?20:120}); if(gp.timer){ clearInterval(gp.timer); clearTimeout(gp.timer); gp.timer=null; }
     if(ctx&&gp.master){ var t=ctx.currentTime,m=gp.master,ds=gp.drones,dy=gp.dry,dl=gp.delayNode,fb=gp.feedback,ew=gp.echoWet,ef=gp.echoFilter;
       try{m.gain.cancelScheduledValues(t);m.gain.setValueAtTime(m.gain.value,t);m.gain.linearRampToValueAtTime(0.0001,t+(immediate?0.02:0.12));}catch(e){}
       try{ if(fb)fb.gain.setValueAtTime(0,t); }catch(e){}
