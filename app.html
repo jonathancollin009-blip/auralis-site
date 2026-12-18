@@ -4872,6 +4872,9 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     pwPlanPaint(); }
   $("pwPlanMonth").addEventListener("click",function(){ _pwPlan="month"; pwPlanPaint(); });
   $("pwPlanYear").addEventListener("click",function(){ _pwPlan="year"; pwPlanPaint(); });
+  /* AURALIS_PLUS_UPGRADE_RETRY_V1 (2026-12-18) : le code de Google Play / App
+     Store est ajoute au message d erreur, pour savoir la cause sans deviner. */
+  function storeErrCode(e){ var m=/code (-?\d+)/.exec(String(e&&(e.message||e.errorMessage)||e||"")); return m?" (code "+m[1]+")":""; }
   function pwErr(msg){ var e=$("pwError"); if(msg){ e.textContent=msg; e.hidden=false; } else e.hidden=true; }
   /* AURALIS_SHARE_V3 : aucun son ne continue derriere l ecran d abonnement (lecture
      lancee pendant la verification, ou abonnement expire en cours de route). */
@@ -4888,7 +4891,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
       if(st&&st.entitled){ _pwShown=false; show("home"); }
       /* Annulation ou achat "en attente" (Ask to Buy, validation parentale) :
          pas une erreur a signaler, l utilisateur reste simplement sur l ecran. */
-    }).catch(function(){ pwBusy(false); pwErr(t("pw_error")); });
+    }).catch(function(e){ pwBusy(false); pwErr(t("pw_error")+storeErrCode(e)); });
   });
   $("pwRestore").addEventListener("click",function(){
     pwErr(null); $("pwRestore").disabled=true;
@@ -5007,7 +5010,7 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
       if(st&&st.plus){ plusDone(st); return; }
       /* Annulation ou achat en attente : on reste simplement sur la page. */
       plusPaint(); })
-    .catch(function(){ plusLoading=false; plusPaint(); plusErr(t("pw_error")); }); });
+    .catch(function(e){ plusLoading=false; plusPaint(); plusErr(t("pw_error")+storeErrCode(e)); }); });
   $("plusRestore").addEventListener("click",function(){ var b=this; plusErr(null); b.disabled=true;
     NativeStore.restore().then(function(st){ b.disabled=false; entOk(st);
       if(st&&st.plus){ plusDone(st); return; } plusSt=st||plusSt; plusPaint(); plusErr(t("plus_restore_none")); })
