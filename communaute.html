@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Communauté Auralis — questions et réponses</title><meta name="description" content="Posez vos questions sur Auralis, les fréquences et l’application ; les membres et l’équipe Auralis vous répondent.">
+<link rel="canonical" href="https://aura-lis.ca/communaute"><meta property="og:type" content="website"><meta property="og:url" content="https://aura-lis.ca/communaute"><meta property="og:title" content="Communauté Auralis"><meta property="og:description" content="Questions et réponses entre utilisateurs d’Auralis."><meta property="og:image" content="https://aura-lis.ca/images/vitrine-accueil.webp">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/vitrine.css"><link rel="stylesheet" href="/css/communaute.css"></head>
+<body><header class="mast"><div class="bar"><a class="wordmark" href="/" aria-label="Auralis Fréquences &amp; sons">AURALIS</a><button class="menu" aria-expanded="false" aria-controls="primary">☰ Menu</button><nav id="primary"><a href="/generateur"><span data-fr="Le générateur" data-en="The generator" data-es="El generador">Le générateur</span></a><a href="/application"><span data-fr="L’application" data-en="The app" data-es="La aplicación">L’application</span></a><a href="/methode"><span data-fr="La méthode" data-en="The method" data-es="El método">La méthode</span></a><a href="/communaute" aria-current="page"><span data-fr="Communauté" data-en="Community" data-es="Comunidad">Communauté</span></a></nav><div class="languages"><button type="button" lang="fr" aria-label="Français" data-lang="fr">FR</button><button type="button" lang="en" aria-label="English" data-lang="en">EN</button><button type="button" lang="es" aria-label="Español" data-lang="es">ES</button></div></div></header>
+<main class="forum">
+  <h1><span data-fr="Communauté" data-en="Community" data-es="Comunidad">Communauté</span></h1>
+  <p class="lead"><span data-fr="Posez vos questions sur Auralis, partagez vos découvertes et vos protocoles. Les membres et l’équipe Auralis vous répondent." data-en="Ask your questions about Auralis, share your discoveries and protocols. Members and the Auralis team answer." data-es="Haga sus preguntas sobre Auralis, comparta sus descubrimientos y protocolos. Los miembros y el equipo Auralis le responden.">Posez vos questions sur Auralis, partagez vos découvertes et vos protocoles. Les membres et l’équipe Auralis vous répondent.</span></p>
+  <div class="me" id="meBar"></div>
+  <details class="rules"><summary><span data-fr="Règles de la communauté" data-en="Community rules" data-es="Reglas de la comunidad">Règles de la communauté</span></summary><ul>
+    <li><span data-fr="Restez bienveillant et respectueux, même en désaccord." data-en="Be kind and respectful, even when you disagree." data-es="Sea amable y respetuoso, incluso en desacuerdo.">Restez bienveillant et respectueux, même en désaccord.</span></li>
+    <li><span data-fr="Pas de conseils médicaux ni de promesses de guérison : Auralis est un outil de bien-être, pas un traitement. Pour votre santé, consultez un professionnel." data-en="No medical advice or promises of healing: Auralis is a wellness tool, not a treatment. For your health, see a professional." data-es="Nada de consejos médicos ni promesas de curación: Auralis es una herramienta de bienestar, no un tratamiento. Para su salud, consulte a un profesional.">Pas de conseils médicaux ni de promesses de guérison : Auralis est un outil de bien-être, pas un traitement. Pour votre santé, consultez un professionnel.</span></li>
+    <li><span data-fr="Pas de publicité ni de pourriel." data-en="No advertising or spam." data-es="Nada de publicidad ni spam.">Pas de publicité ni de pourriel.</span></li>
+    <li><span data-fr="Ne publiez pas d’informations personnelles (téléphone, adresse, courriel)." data-en="Do not post personal information (phone, address, email)." data-es="No publique información personal (teléfono, dirección, correo).">Ne publiez pas d’informations personnelles (téléphone, adresse, courriel).</span></li>
+    <li><span data-fr="Un message qui ne respecte pas ces règles peut être retiré, et son auteur bloqué." data-en="Messages that break these rules may be removed and their author blocked." data-es="Un mensaje que no respete estas reglas puede ser retirado y su autor bloqueado.">Un message qui ne respecte pas ces règles peut être retiré, et son auteur bloqué.</span></li>
+  </ul></details>
+  <div class="tools" id="tools"><input id="search" type="search" autocomplete="off"><button class="fbtn" id="askBtn" type="button"></button></div>
+
+  <section id="listView">
+    <div class="card"><ul class="topics" id="topics"></ul><p class="empty hide" id="listEmpty"></p></div>
+    <div class="more"><button class="fbtn ghost hide" id="moreBtn" type="button"></button></div>
+  </section>
+
+  <section id="topicView" class="hide">
+    <p class="back"><a class="link" href="/communaute" id="backLink" data-t="back"></a></p>
+    <div id="topicBox"></div>
+    <div class="card" id="replyCard">
+      <div id="replyForm"><label for="replyBody" data-t="reply"></label><textarea id="replyBody" maxlength="5000"></textarea>
+        <div class="row"><button class="fbtn" id="replySend" type="button" data-t="send"></button></div></div>
+      <button class="fbtn ghost" id="replyLogin" type="button" data-t="loginToReply"></button>
+      <p class="msg" id="replyMsg"></p>
+    </div>
+  </section>
+
+  <section id="askView" class="hide"><div class="card">
+    <h2 data-t="ask"></h2>
+    <label for="askTitle" data-t="title"></label><input id="askTitle" maxlength="140">
+    <label for="askBody" data-t="body"></label><textarea id="askBody" maxlength="5000"></textarea>
+    <div class="row"><button class="fbtn" id="askSend" type="button" data-t="sendQ"></button><button class="fbtn ghost" id="askCancel" type="button" data-t="cancel"></button></div>
+    <p class="msg" id="askMsg"></p>
+  </div></section>
+
+  <section id="loginView" class="hide"><div class="card">
+    <h2 data-t="loginH"></h2><p class="dim" data-t="loginSub"></p>
+    <div id="lgEmailBox"><label for="lgEmail" data-t="email"></label><input id="lgEmail" type="email" autocomplete="email" inputmode="email">
+      <div class="row"><button class="fbtn" id="lgSend" type="button" data-t="sendCode"></button><button class="fbtn ghost" id="lgCancel" type="button" data-t="cancel"></button></div></div>
+    <div id="lgCodeBox" class="hide"><label for="lgCode" data-t="code"></label><input id="lgCode" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      <div class="row"><button class="fbtn" id="lgVerify" type="button" data-t="verify"></button></div>
+      <p style="margin-top:10px"><button class="link" id="lgOther" type="button" data-t="email"></button></p></div>
+    <p class="msg" id="lgMsg"></p>
+    <p class="dim" data-t="emailNote" style="margin-top:8px"></p>
+  </div></section>
+
+  <section id="profileView" class="hide"><div class="card">
+    <h2 data-t="pseudoH"></h2>
+    <label for="pfName" data-t="pseudo"></label><input id="pfName" maxlength="24" autocomplete="nickname">
+    <div class="row"><button class="fbtn" id="pfSave" type="button" data-t="save"></button><button class="fbtn ghost" id="pfCancel" type="button" data-t="cancel"></button></div>
+    <p class="msg" id="pfMsg"></p>
+  </div></section>
+
+  <p class="note"><span data-fr="Les messages sont publiés par les membres et n’engagent que leurs auteurs. Auralis est un outil de bien-être et de relaxation ; ce n’est pas un dispositif médical." data-en="Messages are posted by members and are the sole responsibility of their authors. Auralis is a wellness and relaxation tool; it is not a medical device." data-es="Los mensajes son publicados por los miembros y solo comprometen a sus autores. Auralis es una herramienta de bienestar y relajación; no es un dispositivo médico.">Les messages sont publiés par les membres et n’engagent que leurs auteurs. Auralis est un outil de bien-être et de relaxation ; ce n’est pas un dispositif médical.</span></p>
+</main>
+<footer><div class="footlinks"><a class="" href="/#apropos"><span data-fr="À propos" data-en="About" data-es="Acerca de">À propos</span></a><a class="" href="/generateur#galerie"><span data-fr="Galerie" data-en="Gallery" data-es="Galería">Galerie</span></a><a class="" href="/#faq"><span data-fr="FAQ" data-en="FAQ" data-es="FAQ">FAQ</span></a><a class="" href="/#communaute"><span data-fr="Contact" data-en="Contact" data-es="Contacto">Contact</span></a><a class="" href="/frequences"><span data-fr="Fréquences" data-en="Frequencies" data-es="Frecuencias">Fréquences</span></a><a class="" href="/protocoles"><span data-fr="Protocoles" data-en="Protocols" data-es="Protocolos">Protocoles</span></a><a class="" href="/ordinateur"><span data-fr="Forfaits web" data-en="Web plans" data-es="Planes web">Forfaits web</span></a></div>
+  <p class="logo-sm"><span class="aura">AURA</span><span class="lis">LIS</span></p>
+  <p class="disclaimer" data-fr="Auralis est un appareil de bien-être et de relaxation. Ce n'est pas un dispositif médical : il ne diagnostique, ne traite ni ne guérit aucune maladie, et ne remplace pas l'avis d'un professionnel de santé." data-es="Auralis es un dispositivo de bienestar y relajación. No es un dispositivo médico: no diagnostica, no trata ni cura ninguna enfermedad, y no reemplaza el consejo de un profesional de la salud." data-en="Auralis is a wellness and relaxation device. It is not a medical device: it does not diagnose, treat or cure any illness, and does not replace the advice of a health professional.">
+    Auralis est un appareil de bien-être et de relaxation. Ce n'est pas un dispositif
+    médical : il ne diagnostique, ne traite ni ne guérit aucune maladie, et ne remplace
+    pas l'avis d'un professionnel de santé.
+  </p>
+  <p class="muted">© 2026 Auralis fréquences inc. — NEQ 1182370289</p>
+  <p class="muted"><a href="confidentialite.html" data-fr="Politique de confidentialité" data-es="Política de privacidad" data-en="Privacy Policy">Politique de confidentialité</a> · <a href="conditions.html" data-fr="Conditions d'utilisation" data-es="Condiciones de uso" data-en="Terms of Use">Conditions d'utilisation</a></p>
+</footer>
+<script src="/js/main.js"></script><script src="/js/vitrine.js"></script><script src="/js/communaute.js"></script></body></html>

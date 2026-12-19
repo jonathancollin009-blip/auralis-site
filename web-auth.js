@@ -232,7 +232,7 @@ async function handleCode(request, env) {
 
 /* Lit {email, code} et verifie le code : renvoie {email} si le code est bon,
    sinon {error: Response}. */
-async function readCode(request, env) {
+export async function readCode(request, env) {
   const body = await readJson(request);
   const email = normEmail(body && body.email);
   const code = body && typeof body.code === "string" ? body.code.replace(/\D/g, "") : "";

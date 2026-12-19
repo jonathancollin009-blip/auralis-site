@@ -30,6 +30,7 @@
 
 import { handleWeb } from "./web-auth.js";
 import { handleOutil } from "./outil.js";
+import { handleForum } from "./forum.js";
 
 const MAX_EVENTS = 40;      // au-dela, lot suspect ou bogue cote client -- on tronque
 const MAX_STR = 64;         // longueur max d'un champ texte, evite tout abus
@@ -383,7 +384,7 @@ const ASSETLINKS = JSON.stringify([{
 const WELL_KNOWN_HEADERS = { "content-type": "application/json", "cache-control": "public, max-age=3600" };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (request.method === "GET" || request.method === "HEAD") {
@@ -407,6 +408,10 @@ export default {
     // Page protegee /outil (mode d'emploi du studio audio, voir outil.js).
     const outil = await handleOutil(request, env);
     if (outil) return outil;
+
+    // Communaute (questions-reponses) : API /api/forum/* et /communaute/admin (voir forum.js).
+    const forum = await handleForum(request, env, ctx, checkAuth, unauthorized);
+    if (forum) return forum;
 
     // Abonnement web : verrou de /app, connexion, Stripe (voir web-auth.js).
     const web = await handleWeb(request, env);
