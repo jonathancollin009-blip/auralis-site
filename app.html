@@ -1515,6 +1515,25 @@
   /* AURALIS_SAMSUNG_LITE_V1 : Repeter / Aleatoire actifs se voient d'un coup d'oeil. */
   .medtransport button:not(.medmainplay)[aria-pressed="true"]{background:rgba(var(--cyan-rgb),.16);border-radius:14px;box-shadow:inset 0 0 0 1px rgba(var(--cyan-rgb),.5)}
   .lite *,.lite *::before,.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  /* AURALIS_ANDROID_SMOOTH_V1 (1.1.6) : Android Vitals signalait ~12 % de sessions avec trop
+     d'images lentes, a 91 % des « commandes de dessin lentes » (peinture, pas JavaScript).
+     Sur Android seulement (classe .android posee au demarrage) :
+     - plus de flou d'arriere-plan (deja le cas sur Samsung Adreno via .lite depuis la 1.1.2) ;
+     - les animations sans fin ne font plus bouger que transform/opacity, que le compositeur
+       anime sans repeindre (avant : ombres de 110 px, hauteur, flou, repeints a chaque image). */
+  .android *,.android *::before,.android *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .android #vPaywall .pwglow{filter:none;will-change:transform,opacity}
+  @media (prefers-reduced-motion: no-preference){
+    .android .stage.playing::before{box-shadow:0 0 48px 13px rgba(230,244,255,.64),0 0 120px 38px rgba(185,143,224,.3),inset 0 0 37px rgba(230,244,255,.24);
+      animation-name:ringpulseA;will-change:transform,opacity}
+    .android #vPlay.chakramode #pStage.playing[data-chakra-motion="full"] .chakra-medallion,
+    .android #vPlay.chakramode #pStage.playing[data-chakra-motion="reduced"] .chakra-medallion{box-shadow:0 0 28px var(--chakra-glow),0 0 62px -12px var(--chakra-glow);
+      animation-name:chakraBreathA;will-change:transform}
+    .android .seqmini.playing .seqminieq i{height:100%;transform-origin:50% 100%;animation-name:seqminieqA;will-change:transform}
+  }
+  @keyframes ringpulseA{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.8}50%{transform:translate(-50%,-50%) scale(1.04);opacity:1}}
+  @keyframes chakraBreathA{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+  @keyframes seqminieqA{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
   /* AURALIS_MED_TRANSPORT_LABELS_V1 : chaque petit bouton porte son nom en dessous ;
      l'etiquette suit la couleur du bouton (cyan = actif). */
   .medtransport button:not(.medmainplay){height:auto;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:2px 0;min-width:0}
@@ -4310,8 +4329,13 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
       var lc=gl.getExtension("WEBGL_lose_context"); if(lc)lc.loseContext();
       return /Adreno/i.test(r); }catch(e){ return false; } })();
   if(LITE)document.documentElement.classList.add("lite");
+  /* AURALIS_ANDROID_SMOOTH_V1 : toutes les animations canvas/WebGL a 30 images/s sur Android
+     (avant : seulement Samsung Adreno). Les boucles avancent selon le temps ecoule, la vitesse
+     ne change pas. */
+  var ANDROID=/Android/i.test(navigator.userAgent||"");
+  if(ANDROID)document.documentElement.classList.add("android");
   var _liteT={};
-  function liteGate(k,now){ if(!LITE)return false; if(now-(_liteT[k]||0)<32)return true; _liteT[k]=now; return false; }
+  function liteGate(k,now){ if(!LITE&&!ANDROID)return false; if(now-(_liteT[k]||0)<30)return true; _liteT[k]=now; return false; }
   var settings={anim:(prefersReduce?"reduced":"full"), vol:50, theme:null, audq:"std"};
   try{ var _rs=JSON.parse(localStorage.getItem("auralis_settings")||"{}"); if(_rs.anim)settings.anim=_rs.anim; if(typeof _rs.vol==="number")settings.vol=_rs.vol; if(_rs.theme==="light"||_rs.theme==="dark")settings.theme=_rs.theme; if(_rs.audq==="flac")settings.audq="flac"; }catch(e){}
   function saveSettings(){ try{ localStorage.setItem("auralis_settings",JSON.stringify(settings)); }catch(e){} }
@@ -6035,12 +6059,15 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
   function makeViz(cvId,isPlaying){ var cv=$(cvId),g=cv.getContext("2d"),W=cv.width,H=cv.height,cx=W/2,cy=H/2,phase=0;
     var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function mix(a,b,tt){return[Math.round(a[0]+(b[0]-a[0])*tt),Math.round(a[1]+(b[1]-a[1])*tt),Math.round(a[2]+(b[2]-a[2])*tt)];}
-    (function draw(ts){ if(document.hidden||!cv.offsetParent||liteGate(cvId,ts||0)){ requestAnimationFrame(draw); return; }
+    var lastT=0;
+    (function draw(ts){ ts=ts||0; if(document.hidden||!cv.offsetParent){ lastT=0; requestAnimationFrame(draw); return; }
+      if(liteGate(cvId,ts)){ requestAnimationFrame(draw); return; }
+      var k=lastT?Math.min((ts-lastT)/16.667,4):1; lastT=ts;
       g.clearRect(0,0,W,H); var on=isPlaying(); var amp=on?1:0.28;
       for(var i=6;i>=1;i--){ var base=i*(W*0.072); var pulse=on?Math.sin(phase-i*0.5)*8*amp:0; var r=base+pulse; var tc=i/6; var col=mix([127,216,240],[185,143,224],tc);
         g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.lineWidth=3;g.strokeStyle="rgba("+col[0]+","+col[1]+","+col[2]+","+(0.16+0.5*(1-tc)*amp)+")";g.stroke(); }
       g.beginPath();g.arc(cx,cy,7+(on?Math.sin(phase)*3:0),0,Math.PI*2);g.fillStyle="rgba(233,201,106,"+(on?0.95:0.5)+")";g.fill();
-      if(!reduce)phase+=(on?0.11:0.02)*(LITE?2:1); requestAnimationFrame(draw); })(); }
+      if(!reduce)phase+=(on?0.11:0.02)*k; requestAnimationFrame(draw); })(); }
 
   // ================= GÉOMÉTRIE SACRÉE & AGROGLYPHES =================
   // Accordage "Factor 9" Grid Built on 432 (grille de Nicolas Tesla) : chaque note = +9 Hz (colonne de base),
@@ -7051,11 +7078,19 @@ Object.assign(XTRA.zht,{"guide_label": "使用入門", "guide_start": "開始引
     }
     g.restore();
   }
-  (function gDraw(){ var c=$("gViz"),g=c.getContext("2d"); g.clearRect(0,0,c.width,c.height);
-    if(gp.fig){ drawShape(g,c.width,c.height,gp.fig.shape,gp.playing,gPhase,gp.fig); var idx=gCurrentIndex();
+  /* AURALIS_ANDROID_SMOOTH_V1 : rien quand l'ecran Geometrie est ferme ; le dessin seulement
+     si le canvas est visible (la photo le cache) ; textes reecrits seulement s'ils changent. */
+  var gLastT=0;
+  (function gDraw(ts){ ts=ts||0; var c=$("gViz"), gv=$("vGeoPlay");
+    if(document.hidden||!gv||!gv.classList.contains("on")){ gLastT=0; requestAnimationFrame(gDraw); return; }
+    if(liteGate("gv",ts)){ requestAnimationFrame(gDraw); return; }
+    var k=gLastT?Math.min((ts-gLastT)/16.667,4):1; gLastT=ts;
+    var vis=!!c.offsetParent, g=c.getContext("2d"); if(vis)g.clearRect(0,0,c.width,c.height);
+    if(gp.fig){ if(vis)drawShape(g,c.width,c.height,gp.fig.shape,gp.playing,gPhase,gp.fig); var idx=gCurrentIndex();
       gp.fig.notes.forEach(function(nn,k){ var el=$("gn"+k); if(el)el.classList.toggle("on",k===idx); });
-      if(idx>=0){ $("gNowN").textContent=noteLabel(gp.fig.notes[idx]); $("gNowF").textContent=noteFreq(gp.fig.notes[idx]).toFixed(2)+" Hz"; } }
-    if(!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)) gPhase+=gp.playing?0.09:0.015;
+      if(idx>=0){ var nN=noteLabel(gp.fig.notes[idx]), nF=noteFreq(gp.fig.notes[idx]).toFixed(2)+" Hz", eN=$("gNowN"), eF=$("gNowF");
+        if(eN.textContent!==nN)eN.textContent=nN; if(eF.textContent!==nF)eF.textContent=nF; } }
+    if(!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)) gPhase+=(gp.playing?0.09:0.015)*k;
     requestAnimationFrame(gDraw); })();
 
   // ================= 432 Hz PULSÉ =================
