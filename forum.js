@@ -97,6 +97,10 @@ const RESERVED = /auralis|admin|moderat|equipe|support|staff/;
 async function whoAmI(request, env) {
   const t = now();
   const tok = getCookie(request, COOKIE);
+  /* FORUM_LOGOUT_V1 : apres « Deconnexion », aur_f=off -> on n'utilise plus la
+     session de l'app (aur_s) ; sinon le membre restait connecte. La session de
+     l'app n'est pas touchee (pas d'appareil perdu). Un nouveau code remplace off. */
+  if (tok === "off") return null;
   let email = null;
   if (tok) {
     const h = await sha256(tok);
@@ -222,8 +226,8 @@ async function handleLogin(request, env) {
 
 async function handleLogout(request, env) {
   const tok = getCookie(request, COOKIE);
-  if (tok) await env.DB.prepare("DELETE FROM forum_sessions WHERE token_hash = ?").bind(await sha256(tok)).run();
-  return json({ ok: true }, 200, { "set-cookie": cookie("", 0) });
+  if (tok && tok !== "off") await env.DB.prepare("DELETE FROM forum_sessions WHERE token_hash = ?").bind(await sha256(tok)).run();
+  return json({ ok: true }, 200, { "set-cookie": cookie("off", SESSION_DAYS * 86400) });
 }
 
 function meOut(me) {
